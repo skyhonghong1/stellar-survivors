@@ -50,6 +50,9 @@ export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, 
   const [draggingId, setDraggingId] = useState<string | null>(null)
   entriesLenRef.current = entries.length
   onReorderRef.current = onReorder
+  // Vertical scrolling now belongs to the popover's own list container.
+  const getScroller = () =>
+    (scrollerRef.current?.closest('[data-glass-list]') as HTMLDivElement | null) ?? scrollerRef.current
 
   useEffect(
     () => () => {
@@ -64,7 +67,7 @@ export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, 
   const updateTarget = () => {
     const drag = dragRef.current
     if (!drag) return
-    const scrollTop = scrollerRef.current?.scrollTop ?? 0
+    const scrollTop = getScroller()?.scrollTop ?? 0
     const effectiveY = drag.lastY - drag.startY + (scrollTop - drag.startScroll)
     const target = Math.max(0, Math.min(entriesLenRef.current - 1, drag.startIndex + Math.round(effectiveY / ROW_STEP)))
     onReorderRef.current(drag.slotId, target)
@@ -73,7 +76,7 @@ export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, 
   const runAutoScroll = () => {
     const drag = dragRef.current
     if (!drag) return
-    const scroller = scrollerRef.current
+    const scroller = getScroller()
     if (scroller && entriesLenRef.current * ROW_STEP > scroller.clientHeight + 4) {
       const rect = scroller.getBoundingClientRect()
       const edge = 34
@@ -127,7 +130,7 @@ export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, 
         pointerId,
         slotId: pending.slotId,
         startY: pending.startY,
-        startScroll: scrollerRef.current?.scrollTop ?? 0,
+        startScroll: getScroller()?.scrollTop ?? 0,
         startIndex: pending.startIndex,
         lastY: pending.lastY,
         raf: 0,
@@ -189,11 +192,7 @@ export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, 
         点击存档继续游戏。只有长按存档行最右侧的手柄，才能拖动排序。
       </GlassPopoverDescription>
 
-      <div
-        ref={scrollerRef}
-        className="game-scroll min-h-0 max-h-[min(44dvh,24rem)] overflow-y-auto pr-1"
-        aria-label="存档列表"
-      >
+      <div ref={scrollerRef} className="min-h-0" aria-label="存档列表">
         <div className="flex flex-col gap-2">
           {entries.map((entry) => {
             const slot = entry.save
@@ -262,7 +261,7 @@ export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, 
         </div>
       </div>
 
-      <div className="flex flex-wrap-reverse gap-2.5 pt-1">
+      <div className="flex flex-wrap-reverse justify-center gap-3 pt-1">
         <GlassPopoverAction onClick={onImport}>导入存档</GlassPopoverAction>
         <GlassPopoverAction variant="primary" onClick={() => onStartNew()}>
           开始新的游戏

@@ -52,7 +52,7 @@ export default function App() {
   const [importReturn, setImportReturn] = useState<DialogName>('saves')
   const [currentSaveId, setCurrentSaveId] = useState<string | null>(null)
   const bootImportHandled = useRef(false)
-  const popoverClass = '!flex !flex-col !max-h-[calc(100dvh-1rem)] [&>[data-glass-list]]:min-h-0 [&>[data-glass-list]]:overflow-y-auto [&>[data-glass-list]>*]:flex-none dark:text-white'
+  const popoverClass = 'game-pop-panel !flex !flex-col dark:text-white'
 
   // A shared link opens the import form directly, with the code already filled in.
   useEffect(() => {
@@ -67,6 +67,19 @@ export default function App() {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
     } catch {}
   }, [])
+
+  // The three main popovers are locked to vertical scrolling only; no sideways drift.
+  useEffect(() => {
+    if (dialog !== 'saves' && dialog !== 'help' && dialog !== 'settings') return
+    const lock = () => {
+      document.querySelectorAll<HTMLElement>('.game-pop-panel [data-glass-list]').forEach((el) => {
+        if (el.scrollLeft !== 0) el.scrollLeft = 0
+      })
+    }
+    lock()
+    const timer = window.setInterval(lock, 120)
+    return () => window.clearInterval(timer)
+  }, [dialog])
 
   const currentSave = entries.find((entry) => entry.save?.id === currentSaveId)?.save ?? null
   const targetSlot = entries.find((entry) => entry.slotId === targetSlotId)?.save ?? null
@@ -181,7 +194,7 @@ export default function App() {
           开始游戏
         </GlassPopoverTrigger>
         <GlassPopoverContent
-          className={`${popoverClass} !w-[min(46rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
+          className={`${popoverClass} !w-[min(48rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
         >
           <SavePanel
             entries={entries}
@@ -205,7 +218,7 @@ export default function App() {
           操作说明
         </GlassPopoverTrigger>
         <GlassPopoverContent
-          className={`${popoverClass} !w-[min(34rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
+          className={`${popoverClass} !w-[min(36rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
         >
           <HelpPanel />
         </GlassPopoverContent>
@@ -221,7 +234,7 @@ export default function App() {
           设置
         </GlassPopoverTrigger>
         <GlassPopoverContent
-          className={`${popoverClass} !w-[min(29rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
+          className={`${popoverClass} !w-[min(34rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
         >
           <SettingsPanel
             theme={theme}

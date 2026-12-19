@@ -376,6 +376,19 @@ body {
   line-height: 1.5;
 }
 
+.game-fs-setting-label {
+  font-size: calc(0.92rem * var(--font-scale, 1));
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.game-fs-setting-desc {
+  margin-top: 2px;
+  font-size: calc(0.8rem * var(--font-scale, 1));
+  line-height: 1.4;
+  opacity: 0.55;
+}
+
 .game-fs-stage-title {
   font-size: min(calc(clamp(1.8rem, 4.6vh, 3.2rem) * var(--font-scale, 1)), 10vh);
   font-weight: 600;
@@ -385,9 +398,90 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Dialog scroll areas and small landscape phones                      */
+/* Main popovers: centred on the whole screen, vertical scrolling only  */
 /* ------------------------------------------------------------------ */
 
+.game-pop-panel {
+  inset: 0 !important;
+  margin: auto !important;
+  height: fit-content !important;
+  max-height: calc(100dvh - 2rem) !important;
+  transform: none !important;
+  --tw-translate-x: 0px !important;
+  --tw-translate-y: 0px !important;
+}
+
+.game-pop-panel [data-glass-list] {
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(128 128 128 / 0.4) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.game-pop-panel [data-glass-list] > * {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.game-pop-panel [data-glass-list]::-webkit-scrollbar {
+  width: 6px;
+}
+
+.game-pop-panel [data-glass-list]::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(128 128 128 / 0.38);
+}
+
+.game-pop-panel [data-glass-list]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Settings: compact, slimmer font-size slider and larger value readout. */
+.game-font-setting {
+  width: 100%;
+}
+
+.game-font-setting [data-slot="field"] {
+  max-width: none;
+  gap: 0.35rem;
+}
+
+.game-font-setting [data-slot="field"] > div:first-child {
+  min-height: 1.5rem;
+  padding-inline: 4px;
+}
+
+.game-font-setting [data-slot="field-label"] {
+  font-size: calc(0.92rem * var(--font-scale, 1));
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.game-font-setting [data-slot="field"] > div:first-child > span {
+  color: inherit;
+  font-size: calc(1.12rem * var(--font-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  opacity: 0.9;
+}
+
+.game-font-setting [data-slot="slider"] {
+  width: min(100%, 19.5rem);
+  margin-inline: auto;
+  gap: 0.6rem;
+}
+
+.game-font-setting [data-slot="slider"] > svg {
+  opacity: 0.55;
+}
+
+/* Scrollable dialog areas and small landscape phones. */
 .game-scroll {
   overflow-x: clip;
   scrollbar-width: thin;
@@ -431,18 +525,6 @@ body {
   .game-menu-intro {
     margin-top: 8px;
     line-height: 1.45;
-  }
-}
-
-@media (max-height: 540px) {
-  [data-glass-popup] {
-    inset: 0 !important;
-    margin: auto !important;
-    height: fit-content !important;
-    max-height: calc(100dvh - 1rem) !important;
-    transform: none !important;
-    --tw-translate-x: 0px !important;
-    --tw-translate-y: 0px !important;
   }
 }
 

@@ -16,7 +16,11 @@ type GlassDialogActionProps = GlassPopoverActionProps & {
   type?: 'button' | 'submit'
 }
 
-function actionStyle(className: string) {
+function popoverActionStyle(className: string) {
+  return `game-fs-button !min-w-[10rem] !px-8 ${className}`.trim()
+}
+
+function dialogActionStyle(className: string) {
   return `game-fs-button !min-w-0 !flex-1 ${className}`.trim()
 }
 
@@ -29,7 +33,7 @@ export function GlassPopoverAction({ children, variant = 'secondary', className 
           size="lg"
           material="clear"
           tint={variant === 'primary' ? 0.42 : 0.24}
-          className={actionStyle(className)}
+          className={popoverActionStyle(className)}
         />
       }
       onClick={onClick}
@@ -51,7 +55,7 @@ export function GlassDialogAction({
     size: 'lg' as const,
     material: 'clear' as const,
     tint: variant === 'primary' ? 0.42 : 0.24,
-    className: actionStyle(className),
+    className: dialogActionStyle(className),
   }
 
   if (type === 'submit') {
