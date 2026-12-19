@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { memo, type CSSProperties } from 'react'
 
 // Fixed star map: stable between renders, and the glass snapshots the same sky every time.
 const STARS: [number, number, number][] = [
@@ -18,7 +18,7 @@ const STARS: [number, number, number][] = [
   [1516, 844, 0.7], [1548, 472, 0.8], [612, 98, 0.7], [1190, 164, 0.9],
 ]
 
-export function Backdrop() {
+export const Backdrop = memo(function Backdrop() {
   return (
     <div className="game-backdrop" aria-hidden="true">
       <div className="game-backdrop__grid" />
@@ -59,4 +59,4 @@ export function Backdrop() {
       </svg>
     </div>
   )
-}
+})

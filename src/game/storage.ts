@@ -220,9 +220,12 @@ export function readImportFromLocation() {
   }
 }
 
+let saveDateFormatter: Intl.DateTimeFormat | undefined
+
 export function formatSaveDate(timestamp: number) {
   try {
-    return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit' }).format(timestamp)
+    saveDateFormatter ??= new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit' })
+    return saveDateFormatter.format(timestamp)
   } catch {
     return ''
   }

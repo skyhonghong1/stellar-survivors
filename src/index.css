@@ -112,6 +112,7 @@ body {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
   background: var(--page);
 }
 
@@ -283,6 +284,44 @@ body {
   gap: clamp(8px, 1.5vh, 12px);
 }
 
+/* Trigger capsule wrapper: plays the gel bounce on open and when a popover folds back. */
+.game-menu-q {
+  width: 100%;
+  transform-origin: 50% 52%;
+}
+
+.game-menu-q > button {
+  width: 100%;
+}
+
+.game-menu-q--open {
+  animation: game-q-open 700ms ease-out;
+}
+
+.game-menu-q--close {
+  animation: game-q-close 760ms ease-out;
+}
+
+@keyframes game-q-open {
+  0% { transform: scale(1, 1); }
+  16% { transform: scale(0.9, 0.84); }
+  36% { transform: scale(1.1, 1.13); }
+  55% { transform: scale(0.95, 0.96); }
+  72% { transform: scale(1.045, 1.035); }
+  87% { transform: scale(0.985, 0.99); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes game-q-close {
+  0% { transform: scale(1, 1); }
+  18% { transform: scale(1.07, 1.09); }
+  38% { transform: scale(0.9, 0.86); }
+  58% { transform: scale(1.1, 1.12); }
+  77% { transform: scale(0.96, 0.965); }
+  90% { transform: scale(1.022, 1.018); }
+  100% { transform: scale(1, 1); }
+}
+
 .game-menu-pop-trigger {
   width: 100%;
   gap: 0.5rem;
@@ -423,6 +462,10 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+.game-pop-panel--settings [data-glass-list] {
+  gap: 0.65rem;
+}
+
 .game-pop-panel [data-glass-list] > * {
   flex: 0 0 auto;
   min-width: 0;
@@ -472,8 +515,7 @@ body {
 }
 
 .game-font-setting [data-slot="slider"] {
-  width: min(100%, 19.5rem);
-  margin-inline: auto;
+  width: 100%;
   gap: 0.6rem;
 }
 
@@ -481,29 +523,7 @@ body {
   opacity: 0.55;
 }
 
-/* Scrollable dialog areas and small landscape phones. */
-.game-scroll {
-  overflow-x: clip;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(128 128 128 / 0.4) transparent;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.game-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.game-scroll::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgb(128 128 128 / 0.38);
-}
-
-.game-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
+/* Small landscape phones. */
 @media (max-height: 480px) {
   .game-topbar {
     min-height: 48px;
@@ -529,7 +549,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .game-star--pulse {
+  .game-star--pulse,
+  .game-menu-q--open,
+  .game-menu-q--close {
     animation: none;
   }
 

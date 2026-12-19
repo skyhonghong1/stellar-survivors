@@ -8,6 +8,13 @@ export const FONT_DEFAULT = 16
 
 const META: Record<Theme, string> = { dark: '#050608', light: '#f4f4f8' }
 const listeners = new Set<() => void>()
+let themeTimers: number[] = []
+let clearThemeSettle: (() => void) | null = null
+
+const clearThemeTimers = () => {
+  themeTimers.forEach((timer) => window.clearTimeout(timer))
+  themeTimers = []
+}
 
 const readTheme = (): Theme => {
   if (typeof document === 'undefined') return 'dark'
@@ -41,15 +48,37 @@ export function setTheme(theme: Theme) {
   listeners.forEach((listener) => listener())
 
   // The Liquid Glass engine samples colours behind each host. After a theme flip every
-  // mounted host must measure again, including popovers that are currently open.
+  // mounted host must measure again, including popovers that are currently open. A short
+  // bounded schedule covers the 0.45s colour transition; a transitionend listener makes the
+  // final pass reliable even when a busy main thread delays the first paint.
+  clearThemeTimers()
+  clearThemeSettle?.()
   const measure = () => {
     document.querySelectorAll('[data-glass-host]').forEach((host) => host.dispatchEvent(new Event('glass-measure')))
     window.dispatchEvent(new Event('resize'))
   }
   measure()
   requestAnimationFrame(measure)
-  const timer = window.setInterval(measure, 240)
-  window.setTimeout(() => window.clearInterval(timer), 2600)
+  for (const delay of [240, 520, 900, 1400, 2000]) {
+    themeTimers.push(window.setTimeout(measure, delay))
+  }
+
+  const stage = document.querySelector<HTMLElement>('.game-root')
+  if (stage) {
+    const onSettled = (event: TransitionEvent) => {
+      if (event.target !== stage || event.propertyName !== 'background-color') return
+      measure()
+      requestAnimationFrame(measure)
+      clearThemeSettle?.()
+    }
+    const timeout = window.setTimeout(() => clearThemeSettle?.(), 6000)
+    clearThemeSettle = () => {
+      stage.removeEventListener('transitionend', onSettled)
+      window.clearTimeout(timeout)
+      clearThemeSettle = null
+    }
+    stage.addEventListener('transitionend', onSettled)
+  }
 }
 
 export function clampFontSize(value: number) {

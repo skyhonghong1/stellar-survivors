@@ -33,6 +33,9 @@ type DialogName = 'saves' | 'rename' | 'share' | 'import' | 'settings' | 'help' 
 type MainPopoverName = 'saves' | 'settings' | 'help'
 type Screen = 'menu' | 'battle'
 
+const isMainPopover = (value: DialogName): value is MainPopoverName =>
+  value === 'saves' || value === 'settings' || value === 'help'
+
 function makeShareLink(saveId: string, entries: SaveEntry[]) {
   const slot = entries.find((entry) => entry.save?.id === saveId)?.save
   if (!slot) return ''
@@ -51,8 +54,11 @@ export default function App() {
   const [importCode, setImportCode] = useState('')
   const [importReturn, setImportReturn] = useState<DialogName>('saves')
   const [currentSaveId, setCurrentSaveId] = useState<string | null>(null)
+  const [triggerPulse, setTriggerPulse] = useState<{ name: MainPopoverName; kind: 'open' | 'close' } | null>(null)
+  const previousDialog = useRef<DialogName>(null)
   const bootImportHandled = useRef(false)
   const popoverClass = 'game-pop-panel !flex !flex-col dark:text-white'
+  const popoverWidthClass = '!w-[min(68.25vw,calc(100vw-1rem))]'
 
   // A shared link opens the import form directly, with the code already filled in.
   useEffect(() => {
@@ -70,16 +76,28 @@ export default function App() {
 
   // The three main popovers are locked to vertical scrolling only; no sideways drift.
   useEffect(() => {
-    if (dialog !== 'saves' && dialog !== 'help' && dialog !== 'settings') return
+    if (!isMainPopover(dialog)) return
+    const list = document.querySelector<HTMLElement>('.game-pop-panel [data-glass-list]')
+    if (!list) return
     const lock = () => {
-      document.querySelectorAll<HTMLElement>('.game-pop-panel [data-glass-list]').forEach((el) => {
-        if (el.scrollLeft !== 0) el.scrollLeft = 0
-      })
+      if (list.scrollLeft !== 0) list.scrollLeft = 0
     }
     lock()
-    const timer = window.setInterval(lock, 120)
-    return () => window.clearInterval(timer)
+    list.addEventListener('scroll', lock, { passive: true })
+    return () => list.removeEventListener('scroll', lock)
   }, [dialog])
+
+  // Bounce the trigger capsule itself while a popover unfolds and when it returns.
+  useEffect(() => {
+    const previous = previousDialog.current
+    previousDialog.current = dialog
+    if (previous === dialog) return
+    if (isMainPopover(dialog)) setTriggerPulse({ name: dialog, kind: 'open' })
+    else if (isMainPopover(previous)) setTriggerPulse({ name: previous, kind: 'close' })
+  }, [dialog])
+
+  const triggerWrapClass = (name: MainPopoverName) =>
+    triggerPulse?.name === name ? `game-menu-q game-menu-q--${triggerPulse.kind}` : 'game-menu-q'
 
   const currentSave = entries.find((entry) => entry.save?.id === currentSaveId)?.save ?? null
   const targetSlot = entries.find((entry) => entry.slotId === targetSlotId)?.save ?? null
@@ -184,66 +202,72 @@ export default function App() {
 
   const menuActions = (
     <>
-      <GlassPopover
-        open={dialog === 'saves'}
-        onOpenChange={(next) => setPopoverOpen('saves', next)}
-        from="bottom"
-      >
-        <GlassPopoverTrigger className="game-menu-pop-trigger game-menu-pop-trigger--primary">
-          <Play className="fill-current" />
-          开始游戏
-        </GlassPopoverTrigger>
-        <GlassPopoverContent
-          className={`${popoverClass} !w-[min(48rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
+      <div className={triggerWrapClass('saves')}>
+        <GlassPopover
+          open={dialog === 'saves'}
+          onOpenChange={(next) => setPopoverOpen('saves', next)}
+          from="bottom"
         >
-          <SavePanel
-            entries={entries}
-            onStartNew={startNewGame}
-            onContinue={continueGame}
-            onRename={openRename}
-            onShare={openShare}
-            onImport={openImport}
-            onReorder={reorderEntries}
-          />
-        </GlassPopoverContent>
-      </GlassPopover>
+          <GlassPopoverTrigger className="game-menu-pop-trigger game-menu-pop-trigger--primary">
+            <Play className="fill-current" />
+            开始游戏
+          </GlassPopoverTrigger>
+          <GlassPopoverContent
+            className={`${popoverClass} ${popoverWidthClass} !p-5 !rounded-[30px] !text-left`}
+          >
+            <SavePanel
+              entries={entries}
+              onStartNew={startNewGame}
+              onContinue={continueGame}
+              onRename={openRename}
+              onShare={openShare}
+              onImport={openImport}
+              onReorder={reorderEntries}
+            />
+          </GlassPopoverContent>
+        </GlassPopover>
+      </div>
 
-      <GlassPopover
-        open={dialog === 'help'}
-        onOpenChange={(next) => setPopoverOpen('help', next)}
-        from="bottom"
-      >
-        <GlassPopoverTrigger className="game-menu-pop-trigger">
-          <BookOpen />
-          操作说明
-        </GlassPopoverTrigger>
-        <GlassPopoverContent
-          className={`${popoverClass} !w-[min(36rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
+      <div className={triggerWrapClass('help')}>
+        <GlassPopover
+          open={dialog === 'help'}
+          onOpenChange={(next) => setPopoverOpen('help', next)}
+          from="bottom"
         >
-          <HelpPanel />
-        </GlassPopoverContent>
-      </GlassPopover>
+          <GlassPopoverTrigger className="game-menu-pop-trigger">
+            <BookOpen />
+            操作说明
+          </GlassPopoverTrigger>
+          <GlassPopoverContent
+            className={`${popoverClass} ${popoverWidthClass} !p-5 !rounded-[30px] !text-left`}
+          >
+            <HelpPanel />
+          </GlassPopoverContent>
+        </GlassPopover>
+      </div>
 
-      <GlassPopover
-        open={dialog === 'settings'}
-        onOpenChange={(next) => setPopoverOpen('settings', next)}
-        from="bottom"
-      >
-        <GlassPopoverTrigger className="game-menu-pop-trigger">
-          <Settings2 />
-          设置
-        </GlassPopoverTrigger>
-        <GlassPopoverContent
-          className={`${popoverClass} !w-[min(34rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
+      <div className={triggerWrapClass('settings')}>
+        <GlassPopover
+          open={dialog === 'settings'}
+          onOpenChange={(next) => setPopoverOpen('settings', next)}
+          from="bottom"
         >
-          <SettingsPanel
-            theme={theme}
-            fontSize={fontSize}
-            onChangeTheme={changeTheme}
-            onChangeFontSize={updateFontSize}
-          />
-        </GlassPopoverContent>
-      </GlassPopover>
+          <GlassPopoverTrigger className="game-menu-pop-trigger">
+            <Settings2 />
+            设置
+          </GlassPopoverTrigger>
+          <GlassPopoverContent
+            className={`${popoverClass} game-pop-panel--settings ${popoverWidthClass} !p-5 !rounded-[30px] !text-left`}
+          >
+            <SettingsPanel
+              theme={theme}
+              fontSize={fontSize}
+              onChangeTheme={changeTheme}
+              onChangeFontSize={updateFontSize}
+            />
+          </GlassPopoverContent>
+        </GlassPopover>
+      </div>
     </>
   )
 
