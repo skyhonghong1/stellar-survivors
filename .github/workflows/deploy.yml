@@ -80,8 +80,6 @@ jobs:
           if ! gh release view v0.1.0 >/dev/null 2>&1; then
             gh release create v0.1.0 \
               --title "v0.1.0 · 星际幸存者外观框架" \
-              --notes "在线试玩：https://skyhonghong1.github.io/stellar-survivors/
-
-Windows 便携版：下载下方 zip，完整解压后双击 Start-Game.bat，无需 Node.js / npm / 联网。"
+              --notes "在线试玩：https://skyhonghong1.github.io/stellar-survivors/ | Windows 便携版：下载下方 zip，完整解压后双击 Start-Game.bat，无需 Node.js / npm / 联网。"
           fi
           gh release upload v0.1.0 stellar-survivors-portable-windows.zip --clobber
