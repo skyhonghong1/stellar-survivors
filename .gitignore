@@ -1,0 +1,22 @@
+node_modules/
+dist/
+dist-embed/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Android / Capacitor build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

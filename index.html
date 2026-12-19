@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050608" />
+    <meta
+      name="description"
+      content="星际幸存者 Stellar Survivors：在坍缩星域的潮汐之间，驾驭你的星舰，守住最后一束光。"
+    />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>星际幸存者 · Stellar Survivors</title>
+    <script>
+      // Apply the saved theme and font scale before the first paint.
+      try {
+        var root = document.documentElement
+        if (localStorage.getItem('stellar-theme') === 'light') {
+          root.classList.remove('dark')
+          root.classList.add('light')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f2f2f7')
+        }
+        var fontSize = Number(localStorage.getItem('stellar-font-size'))
+        if (fontSize >= 12 && fontSize <= 24) {
+          root.style.setProperty('--font-scale', String(fontSize / 16))
+        }
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

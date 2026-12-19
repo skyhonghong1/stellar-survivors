@@ -1,0 +1,225 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
+import { Backdrop } from './game/Backdrop'
+import { copyText } from './game/clipboard'
+import { HelpDialog } from './game/dialogs/HelpDialog'
+import { ImportDialog } from './game/dialogs/ImportDialog'
+import { RenameDialog } from './game/dialogs/RenameDialog'
+import { SaveDialog } from './game/dialogs/SaveDialog'
+import { SettingsDialog } from './game/dialogs/SettingsDialog'
+import { ShareDialog } from './game/dialogs/ShareDialog'
+import { BattlePlaceholder } from './game/pages/BattlePlaceholder'
+import { MainMenu } from './game/pages/MainMenu'
+import {
+  createEntryForSave,
+  createSave,
+  encodeSaveToken,
+  fillEntry,
+  loadEntries,
+  moveEntryTo,
+  padEntries,
+  persistEntries,
+  readImportFromLocation,
+  renameSlot,
+  saveFromShared,
+  type SaveEntry,
+  type SharedSave,
+} from './game/storage'
+import { applyFontSize, getTheme, loadFontSize, setTheme, subscribe, type Theme } from './game/theme'
+
+type DialogName = 'saves' | 'rename' | 'share' | 'import' | 'settings' | 'help' | null
+type Screen = 'menu' | 'battle'
+
+function makeShareLink(saveId: string, entries: SaveEntry[]) {
+  const slot = entries.find((entry) => entry.save?.id === saveId)?.save
+  if (!slot) return ''
+  const base = `${window.location.origin}${window.location.pathname}`
+  return `${base}#import=${encodeURIComponent(encodeSaveToken(slot))}`
+}
+
+export default function App() {
+  const theme = useSyncExternalStore(subscribe, getTheme, getTheme)
+  const [fontSize, setFontSize] = useState(loadFontSize)
+  const [entries, setEntries] = useState<SaveEntry[]>(loadEntries)
+  const [screen, setScreen] = useState<Screen>('menu')
+  const [dialog, setDialog] = useState<DialogName>(null)
+  const [targetSlotId, setTargetSlotId] = useState<string | null>(null)
+  const [shareLink, setShareLink] = useState('')
+  const [importCode, setImportCode] = useState('')
+  const [importReturn, setImportReturn] = useState<DialogName>('saves')
+  const [currentSaveId, setCurrentSaveId] = useState<string | null>(null)
+  const bootImportHandled = useRef(false)
+
+  // A shared link opens the import form directly, with the code already filled in.
+  useEffect(() => {
+    if (bootImportHandled.current) return
+    bootImportHandled.current = true
+    const token = readImportFromLocation()
+    if (!token) return
+    setImportCode(token)
+    setImportReturn(null)
+    setDialog('import')
+    try {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+    } catch {}
+  }, [])
+
+  const currentSave = entries.find((entry) => entry.save?.id === currentSaveId)?.save ?? null
+  const targetSlot = entries.find((entry) => entry.slotId === targetSlotId)?.save ?? null
+
+  const updateFontSize = (value: number) => {
+    setFontSize(applyFontSize(value))
+  }
+
+  const changeTheme = (next: Theme) => {
+    setTheme(next)
+  }
+
+  const closeSaves = () => {
+    setDialog((current) => (current === 'saves' ? null : current))
+  }
+
+  const closeRename = () => {
+    setDialog((current) => (current === 'rename' ? 'saves' : current))
+  }
+
+  const closeShare = () => {
+    setDialog((current) => (current === 'share' ? 'saves' : current))
+  }
+
+  const closeImport = () => {
+    setDialog((current) => (current === 'import' ? importReturn : current))
+  }
+
+  const reorderEntries = (slotId: string, targetIndex: number) => {
+    setEntries((previous) => {
+      const next = moveEntryTo(previous, slotId, targetIndex)
+      if (next === previous) return previous
+      persistEntries(next)
+      return next
+    })
+  }
+
+  const startNewGame = (slotId?: string) => {
+    const save = createSave()
+    setEntries((previous) => {
+      const next = padEntries(slotId ? fillEntry(previous, slotId, save) : createEntryForSave(previous, save))
+      persistEntries(next)
+      return next
+    })
+    setCurrentSaveId(save.id)
+    setDialog(null)
+    setScreen('battle')
+  }
+
+  const continueGame = (slotId: string) => {
+    const save = entries.find((entry) => entry.slotId === slotId)?.save
+    if (!save) return
+    setCurrentSaveId(save.id)
+    setDialog(null)
+    setScreen('battle')
+  }
+
+  const openRename = (slotId: string) => {
+    setTargetSlotId(slotId)
+    setDialog('rename')
+  }
+
+  const saveRename = (name: string) => {
+    if (!targetSlotId) return
+    setEntries((previous) => {
+      const next = renameSlot(previous, targetSlotId, name)
+      persistEntries(next)
+      return next
+    })
+    setDialog('saves')
+    toast.success('名称已更新')
+  }
+
+  const openShare = (slotId: string) => {
+    setTargetSlotId(slotId)
+    setShareLink(makeShareLink(entries.find((entry) => entry.slotId === slotId)?.save?.id ?? '', entries))
+    setDialog('share')
+  }
+
+  const copyShareLink = async () => {
+    const ok = await copyText(shareLink)
+    if (ok) toast.success('链接已复制', { description: '打开链接即可导入这份存档。' })
+    else toast.error('复制失败', { description: '请长按链接手动复制。' })
+  }
+
+  const openImport = () => {
+    setImportCode('')
+    setImportReturn('saves')
+    setDialog('import')
+  }
+
+  const finishImport = (shared: SharedSave, name: string) => {
+    const save = saveFromShared({ ...shared, name })
+    setEntries((previous) => {
+      const next = padEntries(createEntryForSave(previous, save))
+      persistEntries(next)
+      return next
+    })
+    toast.success('存档已导入', { description: `“${save.name}”已保存到本机。` })
+    setDialog('saves')
+  }
+
+  return (
+    <div className="game-root">
+      <Backdrop />
+
+      {screen === 'battle' && currentSave ? (
+        <BattlePlaceholder save={currentSave} onBack={() => setScreen('menu')} />
+      ) : (
+        <MainMenu
+          onOpenSaves={() => setDialog('saves')}
+          onOpenHelp={() => setDialog('help')}
+          onOpenSettings={() => setDialog('settings')}
+        />
+      )}
+
+      {dialog === 'saves' && (
+        <SaveDialog
+          entries={entries}
+          onClose={closeSaves}
+          onStartNew={startNewGame}
+          onContinue={continueGame}
+          onRename={openRename}
+          onShare={openShare}
+          onImport={openImport}
+          onReorder={reorderEntries}
+        />
+      )}
+
+      {dialog === 'rename' && targetSlot && targetSlotId && (
+        <RenameDialog slot={targetSlot} onClose={closeRename} onSave={saveRename} />
+      )}
+
+      {dialog === 'share' && <ShareDialog link={shareLink} onCopy={copyShareLink} onClose={closeShare} />}
+
+      {dialog === 'import' && (
+        <ImportDialog initialValue={importCode} onClose={closeImport} onImport={finishImport} />
+      )}
+
+      <SettingsDialog
+        open={dialog === 'settings'}
+        theme={theme}
+        fontSize={fontSize}
+        onChangeTheme={changeTheme}
+        onChangeFontSize={updateFontSize}
+        onClose={() => setDialog(null)}
+      />
+
+      <HelpDialog open={dialog === 'help'} onClose={() => setDialog(null)} />
+
+      <GlassToaster
+        side="top"
+        align="center"
+        title="通知"
+        labels={{ less: '收起', clear: '清空' }}
+        aria-label="通知"
+      />
+    </div>
+  )
+}
