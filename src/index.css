@@ -79,9 +79,6 @@ body {
   text-rendering: optimizeLegibility;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.45s ease,
-    color 0.45s ease;
 }
 
 ::selection {
@@ -101,9 +98,6 @@ body {
   overflow: hidden;
   background-color: var(--page);
   color: var(--ink);
-  transition:
-    background-color 0.45s ease,
-    color 0.45s ease;
 }
 
 .game-backdrop {
@@ -298,8 +292,24 @@ body {
   animation: game-q-open 700ms ease-out;
 }
 
+/* Same duration as the opening so returning from a popover never feels slower. */
 .game-menu-q--close {
-  animation: game-q-close 760ms ease-out;
+  animation: game-q-close 700ms ease-out;
+}
+
+/* Global gel bounce for every clickable control outside the main popover triggers.
+   The motion itself is driven per-frame in bounce.ts. */
+.game-bounce {
+  transform-origin: 50% 52%;
+  will-change: transform;
+}
+
+button,
+[role="button"],
+[role="switch"],
+a[href] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @keyframes game-q-open {
@@ -445,14 +455,59 @@ body {
   margin: auto !important;
   height: fit-content !important;
   max-height: calc(100dvh - 2rem) !important;
+  padding: 0 !important;
   transform: none !important;
   --tw-translate-x: 0px !important;
   --tw-translate-y: 0px !important;
+  background-color: transparent;
+}
+
+/*
+ * Default window material: frosted glass, not transparent liquid glass.
+ * The official liquid-glass morph stays visible while opening/closing; once the
+ * surface has settled the frosted layer takes over, and child buttons sample this
+ * window surface instead of the page underneath.
+ */
+.game-pop-panel--frosted {
+  background-color: rgb(248 248 252 / 0.82) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.65) !important;
+  backdrop-filter: blur(28px) saturate(1.65) !important;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.07),
+    0 24px 70px rgb(0 0 0 / 0.14);
+}
+
+html.dark .game-pop-panel--frosted {
+  background-color: rgb(22 22 28 / 0.8) !important;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    0 24px 70px rgb(0 0 0 / 0.45);
+}
+
+.game-pop-panel--frosted > canvas {
+  visibility: hidden;
+}
+
+/* Secondary dialogs follow the same default frosted-window rule. */
+.game-dialog-panel {
+  background-color: rgb(248 248 252 / 0.84) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.65) !important;
+  backdrop-filter: blur(28px) saturate(1.65) !important;
+}
+
+html.dark .game-dialog-panel {
+  background-color: rgb(22 22 28 / 0.82) !important;
+}
+
+.game-dialog-panel > canvas {
+  visibility: hidden;
 }
 
 .game-pop-panel [data-glass-list] {
   min-height: 0;
   min-width: 0;
+  padding: 1.25rem;
+  border-radius: inherit;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -460,6 +515,12 @@ body {
   scrollbar-width: thin;
   scrollbar-color: rgb(128 128 128 / 0.4) transparent;
   -webkit-overflow-scrolling: touch;
+}
+
+/* When the list scrolls, the top inset scrolls away with the content and the
+   bottom inset disappears so the last item can reach the window edge. */
+.game-pop-panel--scrollable [data-glass-list] {
+  padding-bottom: 0;
 }
 
 .game-pop-panel--settings [data-glass-list] {
@@ -550,6 +611,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .game-star--pulse,
+  .game-bounce,
   .game-menu-q--open,
   .game-menu-q--close {
     animation: none;

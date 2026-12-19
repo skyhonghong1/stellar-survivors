@@ -55,6 +55,7 @@ export default function App() {
   const [importReturn, setImportReturn] = useState<DialogName>('saves')
   const [currentSaveId, setCurrentSaveId] = useState<string | null>(null)
   const [triggerPulse, setTriggerPulse] = useState<{ name: MainPopoverName; kind: 'open' | 'close' } | null>(null)
+  const [frostedDialog, setFrostedDialog] = useState<MainPopoverName | null>(null)
   const previousDialog = useRef<DialogName>(null)
   const bootImportHandled = useRef(false)
   const popoverClass = 'game-pop-panel !flex !flex-col dark:text-white'
@@ -74,17 +75,55 @@ export default function App() {
     } catch {}
   }, [])
 
-  // The three main popovers are locked to vertical scrolling only; no sideways drift.
+  // Keep the three main popovers strictly vertical: track scrollability and lock sideways drift.
   useEffect(() => {
     if (!isMainPopover(dialog)) return
-    const list = document.querySelector<HTMLElement>('.game-pop-panel [data-glass-list]')
-    if (!list) return
-    const lock = () => {
+    const panel = document.querySelector<HTMLElement>('.game-pop-panel')
+    const list = panel?.querySelector<HTMLElement>('[data-glass-list]')
+    if (!panel || !list) return
+
+    let raf = 0
+    const sync = () => {
       if (list.scrollLeft !== 0) list.scrollLeft = 0
+      panel.classList.toggle('game-pop-panel--scrollable', list.scrollHeight > list.clientHeight + 1)
     }
-    lock()
-    list.addEventListener('scroll', lock, { passive: true })
-    return () => list.removeEventListener('scroll', lock)
+    const schedule = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        sync()
+      })
+    }
+
+    sync()
+    list.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', schedule)
+    const resizeObserver = new ResizeObserver(schedule)
+    resizeObserver.observe(list)
+    Array.from(list.children).forEach((child) => resizeObserver.observe(child))
+    const mutationObserver = new MutationObserver(schedule)
+    mutationObserver.observe(list, { childList: true, subtree: true, characterData: true })
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      list.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', schedule)
+      resizeObserver.disconnect()
+      mutationObserver.disconnect()
+      panel.classList.remove('game-pop-panel--scrollable')
+    }
+  }, [dialog])
+
+  // The material morphs as real liquid glass while unfolding; once it settles,
+  // the window switches to the default frosted-glass surface.
+  useEffect(() => {
+    if (!isMainPopover(dialog)) {
+      setFrostedDialog(null)
+      return
+    }
+    setFrostedDialog(null)
+    const timer = window.setTimeout(() => setFrostedDialog(dialog), 760)
+    return () => window.clearTimeout(timer)
   }, [dialog])
 
   // Bounce the trigger capsule itself while a popover unfolds and when it returns.
@@ -98,6 +137,12 @@ export default function App() {
 
   const triggerWrapClass = (name: MainPopoverName) =>
     triggerPulse?.name === name ? `game-menu-q game-menu-q--${triggerPulse.kind}` : 'game-menu-q'
+
+  const popoverPanelClass = (name: MainPopoverName, extra = '') =>
+    `${popoverClass} ${extra} ${frostedDialog === name && dialog === name ? 'game-pop-panel--frosted' : ''} ${popoverWidthClass} !p-0 !rounded-[30px] !text-left`
+
+  // Let child glass buttons sample this window's frosted surface instead of skipping it.
+  const popoverSurfaceProps = { 'data-glass-skip': undefined } as Record<string, unknown>
 
   const currentSave = entries.find((entry) => entry.save?.id === currentSaveId)?.save ?? null
   const targetSlot = entries.find((entry) => entry.slotId === targetSlotId)?.save ?? null
@@ -213,7 +258,8 @@ export default function App() {
             开始游戏
           </GlassPopoverTrigger>
           <GlassPopoverContent
-            className={`${popoverClass} ${popoverWidthClass} !p-5 !rounded-[30px] !text-left`}
+            {...popoverSurfaceProps}
+            className={popoverPanelClass('saves')}
           >
             <SavePanel
               entries={entries}
@@ -239,7 +285,8 @@ export default function App() {
             操作说明
           </GlassPopoverTrigger>
           <GlassPopoverContent
-            className={`${popoverClass} ${popoverWidthClass} !p-5 !rounded-[30px] !text-left`}
+            {...popoverSurfaceProps}
+            className={popoverPanelClass('help')}
           >
             <HelpPanel />
           </GlassPopoverContent>
@@ -257,7 +304,8 @@ export default function App() {
             设置
           </GlassPopoverTrigger>
           <GlassPopoverContent
-            className={`${popoverClass} game-pop-panel--settings ${popoverWidthClass} !p-5 !rounded-[30px] !text-left`}
+            {...popoverSurfaceProps}
+            className={popoverPanelClass('settings', 'game-pop-panel--settings')}
           >
             <SettingsPanel
               theme={theme}

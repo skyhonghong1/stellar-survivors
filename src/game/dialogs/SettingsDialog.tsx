@@ -44,6 +44,7 @@ export function SettingsPanel({ theme, fontSize, onChangeTheme, onChangeFontSize
               step={1}
               size="md"
               lensScale={0.86}
+              motionSmoothing={11}
               pressBounce={0.56}
               pressSpeed={18}
               showValue

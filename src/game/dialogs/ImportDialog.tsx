@@ -33,7 +33,10 @@ export function ImportDialog({ initialValue = '', onClose, onImport }: ImportDia
 
   return (
     <GlassDialog open onOpenChange={(next) => !next && onClose()}>
-      <GlassDialogContent className="!w-[min(33rem,calc(100%-1.5rem))]">
+      <GlassDialogContent
+        {...({ 'data-glass-skip': undefined } as Record<string, unknown>)}
+        className="game-dialog-panel !w-[min(33rem,calc(100%-1.5rem))]"
+      >
         <GlassDialogTitle className="game-fs-dialog-title">导入存档</GlassDialogTitle>
         <GlassDialogDescription className="game-fs-dialog-desc">
           粘贴分享链接或存档码，再确认存档名称，保存后会出现在存档列表中。

@@ -25,7 +25,10 @@ export function RenameDialog({ slot, onClose, onSave }: RenameDialogProps) {
 
   return (
     <GlassDialog open onOpenChange={(next) => !next && onClose()}>
-      <GlassDialogContent>
+      <GlassDialogContent
+        {...({ 'data-glass-skip': undefined } as Record<string, unknown>)}
+        className="game-dialog-panel"
+      >
         <GlassDialogTitle className="game-fs-dialog-title">重命名存档</GlassDialogTitle>
         <GlassDialogDescription className="game-fs-dialog-desc">
           新名称会立即显示在存档列表中，并随分享链接一起导出。

@@ -12,7 +12,10 @@ type ShareDialogProps = {
 export function ShareDialog({ link, onCopy, onClose }: ShareDialogProps) {
   return (
     <GlassDialog open onOpenChange={(next) => !next && onClose()}>
-      <GlassDialogContent className="!w-[min(32rem,calc(100%-1.5rem))]">
+      <GlassDialogContent
+        {...({ 'data-glass-skip': undefined } as Record<string, unknown>)}
+        className="game-dialog-panel !w-[min(32rem,calc(100%-1.5rem))]"
+      >
         <GlassDialogTitle className="game-fs-dialog-title">分享存档</GlassDialogTitle>
         <GlassDialogDescription className="game-fs-dialog-desc">
           复制链接发给对方。对方打开后会直接看到导入界面，并可修改存档名称后保存。
