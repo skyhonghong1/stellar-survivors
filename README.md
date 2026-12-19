@@ -6,6 +6,13 @@
 
 当前仓库处于 **外观框架 v0.1** 阶段：先确定界面外观与交互，再逐步接入玩法。
 
+## 直接打开 / 下载
+
+- **在线游玩（GitHub Pages）**：[https://skyhonghong1.github.io/stellar-survivors/](https://skyhonghong1.github.io/stellar-survivors/)
+- **Windows 便携版（GitHub Releases）**：[下载最新版](https://github.com/skyhonghong1/stellar-survivors/releases/latest)
+
+Windows 便携版完整解压后双击 `Start-Game.bat` 即可，无需 Node.js、npm 或联网，与在线版使用同一份构建。
+
 ## 当前已完成
 
 - **主菜单**：游戏名、英文名、简介，以及「开始游戏 / 操作说明 / 设置」三个液态玻璃按钮；右上角可快速切换黑 / 白主题。
@@ -15,7 +22,7 @@
 - **设置**：黑 / 白主题切换；全局字体大小 12–24px，通过官方 `RangeSlider` 液态玻璃滑块点击或拖动调节，旁边实时显示字号数值与预览。
 - **操作说明**：说明当前已开放的操作与后续计划。
 - **战斗占位页**：创建或继续存档后进入，下一批再接入血量、经验、倒计时、战斗地图、两侧图标等。
-- **基础外壳**：响应式横屏布局、PWA manifest（横屏 standalone），以及可相对路径部署的构建配置。
+- **部署与桌面版**：GitHub Pages 自动部署；GitHub Actions 自动构建 Windows 便携版并发布到 Releases。
 
 ## 尚未接入
 
@@ -31,8 +38,9 @@
 - Tailwind CSS v4
 - Liquid Glass Lab 官方组件（`src/components/liquid-glass`，保持只读，不改动其源码）
 - `@ui-sdk/core` / `@ui-sdk/react`
+- Go（仅用于 Windows 便携版本地静态服务启动器）
 
-## 本地运行
+## 开发运行（npm）
 
 ```bash
 npm install
@@ -58,25 +66,27 @@ npm run preview
 | `stellar-font-size` | 全局字号（12–24，默认 16） |
 | `stellar-saves-v1` | 存档条目（槽位顺序以及每份存档的名称、种子、波次、时间） |
 
-分享链接格式：`<当前页面地址>#import=<SVS1 存档码>`。对方打开链接后会直接进入导入弹窗，并可修改存档名称后保存。当前分享链接依赖当前页面地址可被对方访问；后续部署到公网地址后即可跨设备使用。
+分享链接格式：`<当前页面地址>#import=<SVS1 存档码>`。在线版部署到 GitHub Pages 后，对方打开同一条在线链接即可直接进入导入弹窗，并可修改存档名称后保存。Windows 便携版运行在 `127.0.0.1` 本地服务上，分享链接只在本机有效。
 
 ## 目录结构
 
 ```text
+.github/workflows/deploy.yml  GitHub Pages 部署 + Windows 便携版 Release 构建
+desktop/                      Windows 便携版启动器（Go，内嵌 web/ 中的构建产物）
 src/
-  App.tsx                 页面与弹窗状态机
-  components/liquid-glass 官方液态玻璃组件（只读）
+  App.tsx                     页面与弹窗状态机
+  components/liquid-glass     官方液态玻璃组件（只读）
   game/
-    Backdrop.tsx          背景星域、光场、轨道与星点
-    clipboard.ts          剪贴板复制与回退
-    storage.ts            存档模型、导入导出与本地持久化
-    theme.ts              主题 / 字号 store
-    pages/                主菜单、战斗占位页
-    dialogs/              存档、重命名、分享、导入、设置、操作说明
-  index.css               主题变量、液态玻璃舞台与字号系统
+    Backdrop.tsx              背景星域、光场、轨道与星点
+    clipboard.ts              剪贴板复制与回退
+    storage.ts                存档模型、导入导出与本地持久化
+    theme.ts                  主题 / 字号 store
+    pages/                    主菜单、战斗占位页
+    dialogs/                  存档、重命名、分享、导入、设置、操作说明
+  index.css                   主题变量、液态玻璃舞台与字号系统
 public/
-  icon.svg                应用图标
-  manifest.webmanifest    横屏 PWA 清单
+  icon.svg                    应用图标
+  manifest.webmanifest        横屏 PWA 清单
 ```
 
 ## 后续计划
