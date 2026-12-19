@@ -1,7 +1,7 @@
 export type Theme = 'dark' | 'light'
 
 const THEME_KEY = 'stellar-theme'
-export const FONT_KEY = 'stellar-font-size'
+const FONT_KEY = 'stellar-font-size'
 export const FONT_MIN = 12
 export const FONT_MAX = 24
 export const FONT_DEFAULT = 16
@@ -39,16 +39,9 @@ export function setTheme(theme: Theme) {
   } catch {}
 
   listeners.forEach((listener) => listener())
-
-  // The Liquid Glass engine also listens to class mutations on <html>. One next-frame
-  // invalidation lets every glass surface re-read the final palette together, without
-  // repeating full-page backdrop samples (which caused mobile theme-switch jank).
-  requestAnimationFrame(() => {
-    window.dispatchEvent(new Event('resize'))
-  })
 }
 
-export function clampFontSize(value: number) {
+function clampFontSize(value: number) {
   if (!Number.isFinite(value)) return FONT_DEFAULT
   return Math.min(FONT_MAX, Math.max(FONT_MIN, Math.round(value)))
 }

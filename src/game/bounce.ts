@@ -1,11 +1,11 @@
 const BOUNCE_CLASS = 'game-bounce'
-const BOUNCE_MS = 700
+const BOUNCE_MS = 440
 const CLICKABLE = 'button, [role="button"], [role="switch"], a[href]'
 
-// Same keyframe curve as the trigger capsule bounce (game-q-open).
-const T = [0, 0.16, 0.36, 0.55, 0.72, 0.87, 1]
-const SX = [1, 0.9, 1.1, 0.95, 1.045, 0.985, 1]
-const SY = [1, 0.84, 1.13, 0.96, 1.035, 0.99, 1]
+// One gel squash, one overshoot, one tiny settle — same curve family as game-q-open.
+const T = [0, 0.22, 0.55, 0.82, 1]
+const SX = [1, 0.94, 1.055, 0.995, 1]
+const SY = [1, 0.9, 1.065, 0.99, 1]
 
 type ActiveBounce = {
   el: HTMLElement

@@ -1,4 +1,4 @@
-import { memo, type CSSProperties } from 'react'
+import { memo } from 'react'
 
 // Fixed star map: stable between renders, and the glass snapshots the same sky every time.
 const STARS: [number, number, number][] = [
@@ -51,8 +51,8 @@ export const Backdrop = memo(function Backdrop() {
               cx={x}
               cy={y}
               r={r}
-              className={index % 4 === 0 ? 'game-star game-star--pulse' : 'game-star'}
-              style={{ '--star-delay': `${(index % 11) * -0.7}s` } as CSSProperties}
+              className="game-star"
+              opacity={0.35 + (index % 5) * 0.14}
             />
           ))}
         </g>

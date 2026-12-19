@@ -201,19 +201,6 @@ body {
   fill: var(--star);
 }
 
-.game-star--pulse {
-  animation: game-twinkle 5.2s ease-in-out var(--star-delay, 0s) infinite alternate;
-}
-
-@keyframes game-twinkle {
-  from {
-    opacity: 0.25;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* ------------------------------------------------------------------ */
 /* Page shells                                                         */
 /* ------------------------------------------------------------------ */
@@ -281,20 +268,37 @@ body {
 /* Trigger capsule wrapper: plays the gel bounce on open and when a popover folds back. */
 .game-menu-q {
   width: 100%;
+}
+
+/*
+ * The trigger capsule bounces visually, never by changing the trigger's layout box:
+ * the popup engine measures that box every frame to place the liquid surface. With the
+ * glass renderer active, only the trigger canvas and label scale (the host box stays
+ * fixed); the CSS fallback scales the plain button itself.
+ */
+.game-menu-q > button {
+  width: 100%;
   transform-origin: 50% 52%;
 }
 
-.game-menu-q > button {
-  width: 100%;
+.game-menu-q--open > button:not([data-glass-ready]) {
+  animation: game-q-open 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.game-menu-q--open {
-  animation: game-q-open 700ms ease-out;
+.game-menu-q--close > button:not([data-glass-ready]) {
+  animation: game-q-close 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Same duration as the opening so returning from a popover never feels slower. */
-.game-menu-q--close {
-  animation: game-q-close 700ms ease-out;
+.game-menu-q--open > button[data-glass-ready] > canvas,
+.game-menu-q--open > button[data-glass-ready] > span {
+  transform-origin: 50% 52%;
+  animation: game-q-open 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.game-menu-q--close > button[data-glass-ready] > canvas,
+.game-menu-q--close > button[data-glass-ready] > span {
+  transform-origin: 50% 52%;
+  animation: game-q-close 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* Global gel bounce for every clickable control outside the main popover triggers.
@@ -314,21 +318,17 @@ a[href] {
 
 @keyframes game-q-open {
   0% { transform: scale(1, 1); }
-  16% { transform: scale(0.9, 0.84); }
-  36% { transform: scale(1.1, 1.13); }
-  55% { transform: scale(0.95, 0.96); }
-  72% { transform: scale(1.045, 1.035); }
-  87% { transform: scale(0.985, 0.99); }
+  22% { transform: scale(0.935, 0.895); }
+  52% { transform: scale(1.06, 1.07); }
+  78% { transform: scale(0.992, 0.989); }
   100% { transform: scale(1, 1); }
 }
 
 @keyframes game-q-close {
   0% { transform: scale(1, 1); }
-  18% { transform: scale(1.07, 1.09); }
-  38% { transform: scale(0.9, 0.86); }
-  58% { transform: scale(1.1, 1.12); }
-  77% { transform: scale(0.96, 0.965); }
-  90% { transform: scale(1.022, 1.018); }
+  22% { transform: scale(1.05, 1.06); }
+  52% { transform: scale(0.94, 0.905); }
+  78% { transform: scale(1.018, 1.016); }
   100% { transform: scale(1, 1); }
 }
 
@@ -447,7 +447,7 @@ a[href] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Main popovers: centred on the whole screen, vertical scrolling only  */
+/* Scroll windows: centred, vertical scrolling only, frosted by default   */
 /* ------------------------------------------------------------------ */
 
 .game-pop-panel {
@@ -462,51 +462,86 @@ a[href] {
   background-color: transparent;
 }
 
+.game-pop-panel > canvas {
+  transition: opacity 180ms ease, visibility 0s linear 0s;
+}
+
 /*
- * Default window material: frosted glass, not transparent liquid glass.
- * The official liquid-glass morph stays visible while opening/closing; once the
- * surface has settled the frosted layer takes over, and child buttons sample this
- * window surface instead of the page underneath.
+ * While the official spring timeline unfolds, the liquid canvas is fully visible.
+ * settlePopoverSurface() adds this class exactly when the official morph has settled
+ * (not on a timer): the frosted host is already in place underneath and the finished
+ * canvas simply fades away over it, so there is no material snap or layout pop.
+ * Child buttons skip the canvas and sample this frosted host after settling.
  */
-.game-pop-panel--frosted {
-  background-color: rgb(248 248 252 / 0.82) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(1.65) !important;
-  backdrop-filter: blur(28px) saturate(1.65) !important;
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.07),
-    0 24px 70px rgb(0 0 0 / 0.14);
+.game-pop-panel {
+  --window-frost-bg: rgb(248 248 252 / 0.84);
+  --window-frost-ring: rgb(0 0 0 / 0.07);
 }
 
-html.dark .game-pop-panel--frosted {
-  background-color: rgb(22 22 28 / 0.8) !important;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.18),
-    0 24px 70px rgb(0 0 0 / 0.45);
+html.dark .game-pop-panel {
+  --window-frost-bg: rgb(22 22 28 / 0.82);
+  --window-frost-ring: rgb(255 255 255 / 0.18);
 }
 
-.game-pop-panel--frosted > canvas {
+.game-pop-panel--settled {
+  background-color: var(--window-frost-bg) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1.6) !important;
+  backdrop-filter: blur(26px) saturate(1.6) !important;
+  box-shadow: inset 0 0 0 1px var(--window-frost-ring) !important;
+}
+
+/* Closing: the same frosted host fades out while the liquid canvas fades back in,
+   so both directions are a crossfade with no material snap. */
+.game-pop-panel--leaving {
+  background-color: var(--window-frost-bg);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  backdrop-filter: blur(26px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--window-frost-ring);
+  animation: game-frost-out 180ms ease forwards;
+}
+
+@keyframes game-frost-out {
+  from {
+    background-color: var(--window-frost-bg);
+    box-shadow: inset 0 0 0 1px var(--window-frost-ring);
+  }
+  to {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+}
+
+.game-pop-panel--settled > canvas {
+  opacity: 0;
   visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
 }
 
-/* Secondary dialogs follow the same default frosted-window rule. */
+/* Secondary dialogs use the same default frosted-window rule with an internal scroller. */
 .game-dialog-panel {
   background-color: rgb(248 248 252 / 0.84) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(1.65) !important;
-  backdrop-filter: blur(28px) saturate(1.65) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1.6) !important;
+  backdrop-filter: blur(26px) saturate(1.6) !important;
+  padding: 0 !important;
+  gap: 0 !important;
 }
 
 html.dark .game-dialog-panel {
   background-color: rgb(22 22 28 / 0.82) !important;
 }
 
+
 .game-dialog-panel > canvas {
   visibility: hidden;
 }
 
-.game-pop-panel [data-glass-list] {
+.game-pop-panel [data-glass-list],
+.game-dialog-scroll {
   min-height: 0;
   min-width: 0;
-  padding: 1.25rem;
+  width: 100%;
+  padding: 1.25rem 1.25rem 0;
   border-radius: inherit;
   overflow-x: hidden;
   overflow-y: auto;
@@ -517,10 +552,19 @@ html.dark .game-dialog-panel {
   -webkit-overflow-scrolling: touch;
 }
 
-/* When the list scrolls, the top inset scrolls away with the content and the
-   bottom inset disappears so the last item can reach the window edge. */
-.game-pop-panel--scrollable [data-glass-list] {
-  padding-bottom: 0;
+/* Bottom inset exists only when everything fits without scrolling. A scrollable
+   window has no bottom inset, so its last item can touch the rounded window edge.
+   Default is 0 (no flash); layout effect marks `false` before first paint when it fits. */
+.game-pop-panel [data-glass-list][data-scrollable="false"],
+.game-dialog-scroll[data-scrollable="false"] {
+  padding-bottom: 1.25rem;
+}
+
+.game-dialog-scroll {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .game-pop-panel--settings [data-glass-list] {
@@ -532,16 +576,19 @@ html.dark .game-dialog-panel {
   min-width: 0;
 }
 
-.game-pop-panel [data-glass-list]::-webkit-scrollbar {
+.game-pop-panel [data-glass-list]::-webkit-scrollbar,
+.game-dialog-scroll::-webkit-scrollbar {
   width: 6px;
 }
 
-.game-pop-panel [data-glass-list]::-webkit-scrollbar-thumb {
+.game-pop-panel [data-glass-list]::-webkit-scrollbar-thumb,
+.game-dialog-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: rgb(128 128 128 / 0.38);
 }
 
-.game-pop-panel [data-glass-list]::-webkit-scrollbar-track {
+.game-pop-panel [data-glass-list]::-webkit-scrollbar-track,
+.game-dialog-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
@@ -609,11 +656,75 @@ html.dark .game-dialog-panel {
   }
 }
 
+/* Portrait phones: hide every part of the game and show only the rotate hint. */
+.game-rotate-lock {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .game-root > :not(.game-rotate-lock) {
+    display: none !important;
+  }
+
+  .game-root {
+    background: #050608;
+  }
+
+  .game-rotate-lock {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: #050608;
+    color: #f5f5f7;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .game-rotate-lock svg {
+    width: 58px;
+    height: 58px;
+    stroke-width: 1.6;
+    animation: game-rotate-hint 2.6s ease-in-out infinite;
+  }
+
+  .game-rotate-lock p {
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+}
+
+@keyframes game-rotate-hint {
+  0%, 18% { transform: rotate(0deg); }
+  48%, 82% { transform: rotate(-90deg); }
+  100% { transform: rotate(-90deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .game-star--pulse,
-  .game-bounce,
-  .game-menu-q--open,
-  .game-menu-q--close {
+  .game-menu-q--open > button,
+  .game-menu-q--close > button,
+  .game-menu-q--open > button > canvas,
+  .game-menu-q--close > button > canvas,
+  .game-menu-q--open > button > span,
+  .game-menu-q--close > button > span,
+  .game-rotate-lock svg {
+    animation: none;
+  }
+
+  .game-pop-panel > canvas {
+    transition: none;
+  }
+
+  .game-pop-panel--leaving {
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
     animation: none;
   }
 
