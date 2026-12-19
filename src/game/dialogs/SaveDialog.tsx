@@ -5,8 +5,9 @@ import {
   GlassButtonGroupItem,
   GlassButtonGroupSeparator,
 } from '@/components/liquid-glass'
-import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassPopoverDescription, GlassPopoverTitle } from '@/components/liquid-glass/glass-popover'
 import { formatSaveDate, type SaveEntry } from '../storage'
+import { GlassPopoverAction } from '../actions'
 
 const ROW_STEP = 56
 const LONG_PRESS_MS = 380
@@ -30,9 +31,8 @@ type ActiveDrag = {
   raf: number
 }
 
-type SaveDialogProps = {
+type SavePanelProps = {
   entries: SaveEntry[]
-  onClose: () => void
   onStartNew: (slotId?: string) => void
   onContinue: (slotId: string) => void
   onRename: (slotId: string) => void
@@ -41,7 +41,7 @@ type SaveDialogProps = {
   onReorder: (slotId: string, targetIndex: number) => void
 }
 
-export function SaveDialog({ entries, onClose, onStartNew, onContinue, onRename, onShare, onImport, onReorder }: SaveDialogProps) {
+export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, onImport, onReorder }: SavePanelProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const pendingRef = useRef<PendingPress | null>(null)
   const dragRef = useRef<ActiveDrag | null>(null)
@@ -107,7 +107,7 @@ export function SaveDialog({ entries, onClose, onStartNew, onContinue, onRename,
   }
 
   const startPress = (event: PointerEvent<HTMLButtonElement>, entry: SaveEntry) => {
-    if (event.button !== 0 || event.pointerType === 'mouse' && event.buttons !== 1) return
+    if (event.button !== 0 || (event.pointerType === 'mouse' && event.buttons !== 1)) return
     if (pendingRef.current || dragRef.current) return
 
     const handle = event.currentTarget
@@ -183,93 +183,91 @@ export function SaveDialog({ entries, onClose, onStartNew, onContinue, onRename,
   })
 
   return (
-    <GlassDialog open onOpenChange={(next) => !next && onClose()}>
-      <GlassDialogContent className="!w-[min(46rem,calc(100%-1.5rem))]">
-        <GlassDialogTitle className="game-fs-dialog-title">选择存档</GlassDialogTitle>
-        <GlassDialogDescription className="game-fs-dialog-desc">
-          点击存档继续游戏。只有长按存档行最右侧的手柄，才能拖动排序。
-        </GlassDialogDescription>
+    <>
+      <GlassPopoverTitle className="game-fs-dialog-title !px-0">选择存档</GlassPopoverTitle>
+      <GlassPopoverDescription className="game-fs-dialog-desc !px-0">
+        点击存档继续游戏。只有长按存档行最右侧的手柄，才能拖动排序。
+      </GlassPopoverDescription>
 
-        <div
-          ref={scrollerRef}
-          className="game-scroll min-h-0 max-h-[min(46dvh,22rem)] overflow-y-auto pr-1"
-          aria-label="存档列表"
-        >
-          <div className="flex flex-col gap-2">
-            {entries.map((entry) => {
-              const slot = entry.save
-              const dragging = draggingId === entry.slotId
-              const groupLabel = slot ? `存档：${slot.name}` : '空存档'
-              const handleLabel = slot ? `长按拖动排序：${slot.name}` : '长按拖动排序：空存档'
-              return (
-                <div
-                  key={entry.slotId}
-                  data-slot-row=""
-                  className={`rounded-full ${dragging ? 'outline-2 outline-offset-2 outline-[#0A84FF]' : ''}`}
-                >
-                  <GlassButtonGroup aria-label={groupLabel} size="lg" material="clear" tint={0.36} className="!w-full">
-                    <GlassButtonGroupItem
-                      className="min-w-0 flex-1 justify-start gap-2.5 px-4 text-left"
-                      onClick={() => (slot ? onContinue(entry.slotId) : onStartNew(entry.slotId))}
-                    >
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-current/10">
-                        {slot ? <Orbit className="size-4" /> : <Plus className="size-4" />}
+      <div
+        ref={scrollerRef}
+        className="game-scroll min-h-0 max-h-[min(44dvh,24rem)] overflow-y-auto pr-1"
+        aria-label="存档列表"
+      >
+        <div className="flex flex-col gap-2">
+          {entries.map((entry) => {
+            const slot = entry.save
+            const dragging = draggingId === entry.slotId
+            const groupLabel = slot ? `存档：${slot.name}` : '空存档'
+            const handleLabel = slot ? `长按拖动排序：${slot.name}` : '长按拖动排序：空存档'
+            return (
+              <div
+                key={entry.slotId}
+                data-slot-row=""
+                className={`rounded-full ${dragging ? 'outline-2 outline-offset-2 outline-[#0A84FF]' : ''}`}
+              >
+                <GlassButtonGroup aria-label={groupLabel} size="lg" material="clear" tint={0.36} className="!w-full">
+                  <GlassButtonGroupItem
+                    className="min-w-0 flex-1 justify-start gap-2.5 px-4 text-left"
+                    onClick={() => (slot ? onContinue(entry.slotId) : onStartNew(entry.slotId))}
+                  >
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-current/10">
+                      {slot ? <Orbit className="size-4" /> : <Plus className="size-4" />}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col items-start">
+                      <span className="game-fs-row-title w-full truncate font-semibold">
+                        {slot ? slot.name : '空存档'}
                       </span>
-                      <span className="flex min-w-0 flex-1 flex-col items-start">
-                        <span className="game-fs-row-title w-full truncate font-semibold">
-                          {slot ? slot.name : '空存档'}
-                        </span>
-                        <span className="game-fs-row-meta w-full truncate opacity-55">
-                          {slot ? `第 ${slot.wave} 波 · ${formatSaveDate(slot.updatedAt)}` : '点击开始新的游戏'}
-                        </span>
+                      <span className="game-fs-row-meta w-full truncate opacity-55">
+                        {slot ? `第 ${slot.wave} 波 · ${formatSaveDate(slot.updatedAt)}` : '点击开始新的游戏'}
                       </span>
-                    </GlassButtonGroupItem>
+                    </span>
+                  </GlassButtonGroupItem>
 
-                    {slot && (
-                      <>
-                        <GlassButtonGroupSeparator />
-                        <GlassButtonGroupItem
-                          aria-label={`重命名：${slot.name}`}
-                          title="重命名"
-                          className="w-10 px-0"
-                          onClick={() => onRename(entry.slotId)}
-                        >
-                          <Pencil />
-                        </GlassButtonGroupItem>
-                        <GlassButtonGroupItem
-                          aria-label={`分享：${slot.name}`}
-                          title="分享"
-                          className="w-10 px-0"
-                          onClick={() => onShare(entry.slotId)}
-                        >
-                          <Share2 />
-                        </GlassButtonGroupItem>
-                      </>
-                    )}
+                  {slot && (
+                    <>
+                      <GlassButtonGroupSeparator />
+                      <GlassButtonGroupItem
+                        aria-label={`重命名：${slot.name}`}
+                        title="重命名"
+                        className="w-10 px-0"
+                        onClick={() => onRename(entry.slotId)}
+                      >
+                        <Pencil />
+                      </GlassButtonGroupItem>
+                      <GlassButtonGroupItem
+                        aria-label={`分享：${slot.name}`}
+                        title="分享"
+                        className="w-10 px-0"
+                        onClick={() => onShare(entry.slotId)}
+                      >
+                        <Share2 />
+                      </GlassButtonGroupItem>
+                    </>
+                  )}
 
-                    <GlassButtonGroupSeparator />
-                    <GlassButtonGroupItem
-                      aria-label={handleLabel}
-                      title="长按拖动排序（Alt + ↑ / ↓ 也可移动）"
-                      className={`w-10 cursor-grab touch-none px-0 select-none active:cursor-grabbing ${dragging ? 'cursor-grabbing' : ''}`}
-                      {...handlePointerProps(entry)}
-                    >
-                      <GripVertical />
-                    </GlassButtonGroupItem>
-                  </GlassButtonGroup>
-                </div>
-              )
-            })}
-          </div>
+                  <GlassButtonGroupSeparator />
+                  <GlassButtonGroupItem
+                    aria-label={handleLabel}
+                    title="长按拖动排序（Alt + ↑ / ↓ 也可移动）"
+                    className={`w-10 cursor-grab touch-none px-0 select-none active:cursor-grabbing ${dragging ? 'cursor-grabbing' : ''}`}
+                    {...handlePointerProps(entry)}
+                  >
+                    <GripVertical />
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
+              </div>
+            )
+          })}
         </div>
+      </div>
 
-        <GlassDialogFooter>
-          <GlassDialogClose onClick={onImport}>导入存档</GlassDialogClose>
-          <GlassDialogClose variant="solid" onClick={() => onStartNew()}>
-            开始新的游戏
-          </GlassDialogClose>
-        </GlassDialogFooter>
-      </GlassDialogContent>
-    </GlassDialog>
+      <div className="flex flex-wrap-reverse gap-2.5 pt-1">
+        <GlassPopoverAction onClick={onImport}>导入存档</GlassPopoverAction>
+        <GlassPopoverAction variant="primary" onClick={() => onStartNew()}>
+          开始新的游戏
+        </GlassPopoverAction>
+      </div>
+    </>
   )
 }

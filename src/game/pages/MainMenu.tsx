@@ -1,18 +1,11 @@
-import { useSyncExternalStore } from 'react'
-import { BookOpen, Moon, Orbit, Play, Settings2, Sun } from 'lucide-react'
-import { GlassButton } from '@/components/liquid-glass'
-import { getTheme, setTheme, subscribe } from '../theme'
+import type { ReactNode } from 'react'
+import { Orbit } from 'lucide-react'
 
 type MainMenuProps = {
-  onOpenSaves: () => void
-  onOpenHelp: () => void
-  onOpenSettings: () => void
+  actions: ReactNode
 }
 
-export function MainMenu({ onOpenSaves, onOpenHelp, onOpenSettings }: MainMenuProps) {
-  const theme = useSyncExternalStore(subscribe, getTheme, getTheme)
-  const themeLabel = theme === 'dark' ? '切换到白色主题' : '切换到黑色主题'
-
+export function MainMenu({ actions }: MainMenuProps) {
   return (
     <div className="game-screen">
       <header className="game-topbar">
@@ -24,15 +17,6 @@ export function MainMenu({ onOpenSaves, onOpenHelp, onOpenSettings }: MainMenuPr
             STELLAR SURVIVORS
           </span>
         </div>
-        <GlassButton
-          size="md"
-          className="w-10 !px-0"
-          aria-label={themeLabel}
-          title={themeLabel}
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-        >
-          {theme === 'dark' ? <Sun /> : <Moon />}
-        </GlassButton>
       </header>
 
       <main className="game-menu">
@@ -43,36 +27,7 @@ export function MainMenu({ onOpenSaves, onOpenHelp, onOpenSettings }: MainMenuPr
         </div>
 
         <nav className="game-menu-actions" aria-label="主菜单">
-          <GlassButton
-            size="lg"
-            material="tinted"
-            icon={<Play className="fill-current" />}
-            iconPosition="start"
-            className="!w-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
-            onClick={onOpenSaves}
-          >
-            <span className="game-fs-button">开始游戏</span>
-          </GlassButton>
-          <GlassButton
-            size="lg"
-            icon={<BookOpen />}
-            iconPosition="start"
-            tint={0.24}
-            className="!w-full"
-            onClick={onOpenHelp}
-          >
-            <span className="game-fs-button">操作说明</span>
-          </GlassButton>
-          <GlassButton
-            size="lg"
-            icon={<Settings2 />}
-            iconPosition="start"
-            tint={0.24}
-            className="!w-full"
-            onClick={onOpenSettings}
-          >
-            <span className="game-fs-button">设置</span>
-          </GlassButton>
+          {actions}
         </nav>
       </main>
     </div>

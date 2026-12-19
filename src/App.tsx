@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { BookOpen, Play, Settings2 } from 'lucide-react'
+import { GlassPopover, GlassPopoverContent, GlassPopoverTrigger } from '@/components/liquid-glass/glass-popover'
 import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
 import { Backdrop } from './game/Backdrop'
 import { copyText } from './game/clipboard'
-import { HelpDialog } from './game/dialogs/HelpDialog'
+import { HelpPanel } from './game/dialogs/HelpDialog'
 import { ImportDialog } from './game/dialogs/ImportDialog'
 import { RenameDialog } from './game/dialogs/RenameDialog'
-import { SaveDialog } from './game/dialogs/SaveDialog'
-import { SettingsDialog } from './game/dialogs/SettingsDialog'
+import { SavePanel } from './game/dialogs/SaveDialog'
+import { SettingsPanel } from './game/dialogs/SettingsDialog'
 import { ShareDialog } from './game/dialogs/ShareDialog'
 import { BattlePlaceholder } from './game/pages/BattlePlaceholder'
 import { MainMenu } from './game/pages/MainMenu'
@@ -28,6 +30,7 @@ import {
 import { applyFontSize, getTheme, loadFontSize, setTheme, subscribe, type Theme } from './game/theme'
 
 type DialogName = 'saves' | 'rename' | 'share' | 'import' | 'settings' | 'help' | null
+type MainPopoverName = 'saves' | 'settings' | 'help'
 type Screen = 'menu' | 'battle'
 
 function makeShareLink(saveId: string, entries: SaveEntry[]) {
@@ -49,6 +52,7 @@ export default function App() {
   const [importReturn, setImportReturn] = useState<DialogName>('saves')
   const [currentSaveId, setCurrentSaveId] = useState<string | null>(null)
   const bootImportHandled = useRef(false)
+  const popoverClass = '!flex !flex-col !max-h-[calc(100dvh-1rem)] [&>[data-glass-list]]:min-h-0 [&>[data-glass-list]]:overflow-y-auto [&>[data-glass-list]>*]:flex-none dark:text-white'
 
   // A shared link opens the import form directly, with the code already filled in.
   useEffect(() => {
@@ -75,8 +79,8 @@ export default function App() {
     setTheme(next)
   }
 
-  const closeSaves = () => {
-    setDialog((current) => (current === 'saves' ? null : current))
+  const setPopoverOpen = (name: MainPopoverName, open: boolean) => {
+    setDialog((current) => (open ? name : current === name ? null : current))
   }
 
   const closeRename = () => {
@@ -165,6 +169,71 @@ export default function App() {
     setDialog('saves')
   }
 
+  const menuActions = (
+    <>
+      <GlassPopover
+        open={dialog === 'saves'}
+        onOpenChange={(next) => setPopoverOpen('saves', next)}
+        from="bottom"
+      >
+        <GlassPopoverTrigger className="game-menu-pop-trigger game-menu-pop-trigger--primary">
+          <Play className="fill-current" />
+          开始游戏
+        </GlassPopoverTrigger>
+        <GlassPopoverContent
+          className={`${popoverClass} !w-[min(46rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
+        >
+          <SavePanel
+            entries={entries}
+            onStartNew={startNewGame}
+            onContinue={continueGame}
+            onRename={openRename}
+            onShare={openShare}
+            onImport={openImport}
+            onReorder={reorderEntries}
+          />
+        </GlassPopoverContent>
+      </GlassPopover>
+
+      <GlassPopover
+        open={dialog === 'help'}
+        onOpenChange={(next) => setPopoverOpen('help', next)}
+        from="bottom"
+      >
+        <GlassPopoverTrigger className="game-menu-pop-trigger">
+          <BookOpen />
+          操作说明
+        </GlassPopoverTrigger>
+        <GlassPopoverContent
+          className={`${popoverClass} !w-[min(34rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
+        >
+          <HelpPanel />
+        </GlassPopoverContent>
+      </GlassPopover>
+
+      <GlassPopover
+        open={dialog === 'settings'}
+        onOpenChange={(next) => setPopoverOpen('settings', next)}
+        from="bottom"
+      >
+        <GlassPopoverTrigger className="game-menu-pop-trigger">
+          <Settings2 />
+          设置
+        </GlassPopoverTrigger>
+        <GlassPopoverContent
+          className={`${popoverClass} !w-[min(29rem,calc(100vw-1rem))] !p-5 !rounded-[30px] !text-left`}
+        >
+          <SettingsPanel
+            theme={theme}
+            fontSize={fontSize}
+            onChangeTheme={changeTheme}
+            onChangeFontSize={updateFontSize}
+          />
+        </GlassPopoverContent>
+      </GlassPopover>
+    </>
+  )
+
   return (
     <div className="game-root">
       <Backdrop />
@@ -172,24 +241,7 @@ export default function App() {
       {screen === 'battle' && currentSave ? (
         <BattlePlaceholder save={currentSave} onBack={() => setScreen('menu')} />
       ) : (
-        <MainMenu
-          onOpenSaves={() => setDialog('saves')}
-          onOpenHelp={() => setDialog('help')}
-          onOpenSettings={() => setDialog('settings')}
-        />
-      )}
-
-      {dialog === 'saves' && (
-        <SaveDialog
-          entries={entries}
-          onClose={closeSaves}
-          onStartNew={startNewGame}
-          onContinue={continueGame}
-          onRename={openRename}
-          onShare={openShare}
-          onImport={openImport}
-          onReorder={reorderEntries}
-        />
+        <MainMenu actions={menuActions} />
       )}
 
       {dialog === 'rename' && targetSlot && targetSlotId && (
@@ -201,17 +253,6 @@ export default function App() {
       {dialog === 'import' && (
         <ImportDialog initialValue={importCode} onClose={closeImport} onImport={finishImport} />
       )}
-
-      <SettingsDialog
-        open={dialog === 'settings'}
-        theme={theme}
-        fontSize={fontSize}
-        onChangeTheme={changeTheme}
-        onChangeFontSize={updateFontSize}
-        onClose={() => setDialog(null)}
-      />
-
-      <HelpDialog open={dialog === 'help'} onClose={() => setDialog(null)} />
 
       <GlassToaster
         side="top"

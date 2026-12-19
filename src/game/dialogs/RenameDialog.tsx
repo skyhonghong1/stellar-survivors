@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
-import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassDialog, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassDialogAction } from '../actions'
 import { MAX_NAME_LENGTH, normalizeSaveName, type SaveSlot } from '../storage'
 
 type RenameDialogProps = {
@@ -56,10 +57,10 @@ export function RenameDialog({ slot, onClose, onSave }: RenameDialogProps) {
             />
           </Field>
           <GlassDialogFooter>
-            <GlassDialogClose>取消</GlassDialogClose>
-            <GlassDialogClose type="submit" variant="solid" onClick={submit}>
+            <GlassDialogAction>取消</GlassDialogAction>
+            <GlassDialogAction type="submit" variant="primary">
               保存名称
-            </GlassDialogClose>
+            </GlassDialogAction>
           </GlassDialogFooter>
         </form>
       </GlassDialogContent>

@@ -283,6 +283,23 @@ body {
   gap: clamp(8px, 1.5vh, 12px);
 }
 
+.game-menu-pop-trigger {
+  width: 100%;
+  gap: 0.5rem;
+  font-size: calc(0.98rem * var(--font-scale, 1));
+  font-weight: 600;
+  line-height: 1;
+}
+
+.game-menu-pop-trigger svg {
+  width: 18px;
+  height: 18px;
+}
+
+.game-menu-pop-trigger--primary {
+  font-weight: 700;
+}
+
 /* ------------------------------------------------------------------ */
 /* Font-size system (driven by the liquid-glass slider in Settings)     */
 /* ------------------------------------------------------------------ */
@@ -372,7 +389,7 @@ body {
 /* ------------------------------------------------------------------ */
 
 .game-scroll {
-  overflow-x: hidden;
+  overflow-x: clip;
   scrollbar-width: thin;
   scrollbar-color: rgb(128 128 128 / 0.4) transparent;
   overscroll-behavior: contain;
@@ -414,6 +431,18 @@ body {
   .game-menu-intro {
     margin-top: 8px;
     line-height: 1.45;
+  }
+}
+
+@media (max-height: 540px) {
+  [data-glass-popup] {
+    inset: 0 !important;
+    margin: auto !important;
+    height: fit-content !important;
+    max-height: calc(100dvh - 1rem) !important;
+    transform: none !important;
+    --tw-translate-x: 0px !important;
+    --tw-translate-y: 0px !important;
   }
 }
 

@@ -41,9 +41,11 @@ export function setTheme(theme: Theme) {
   listeners.forEach((listener) => listener())
 
   // The Liquid Glass engine samples colours behind each host. After a theme flip every
-  // mounted host must measure again, including dialogs that are currently open.
-  const measure = () =>
+  // mounted host must measure again, including popovers that are currently open.
+  const measure = () => {
     document.querySelectorAll('[data-glass-host]').forEach((host) => host.dispatchEvent(new Event('glass-measure')))
+    window.dispatchEvent(new Event('resize'))
+  }
   measure()
   requestAnimationFrame(measure)
   const timer = window.setInterval(measure, 240)

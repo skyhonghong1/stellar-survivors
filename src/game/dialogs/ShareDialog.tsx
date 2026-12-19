@@ -1,6 +1,7 @@
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
-import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassDialog, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog'
+import { GlassDialogAction } from '../actions'
 
 type ShareDialogProps = {
   link: string
@@ -29,10 +30,10 @@ export function ShareDialog({ link, onCopy, onClose }: ShareDialogProps) {
           />
         </Field>
         <GlassDialogFooter>
-          <GlassDialogClose>取消</GlassDialogClose>
-          <GlassDialogClose variant="solid" action={onCopy}>
+          <GlassDialogAction>取消</GlassDialogAction>
+          <GlassDialogAction variant="primary" onClick={() => void onCopy()}>
             复制链接
-          </GlassDialogClose>
+          </GlassDialogAction>
         </GlassDialogFooter>
       </GlassDialogContent>
     </GlassDialog>
