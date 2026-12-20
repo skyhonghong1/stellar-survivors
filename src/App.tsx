@@ -56,9 +56,6 @@ export default function App() {
   const [importCode, setImportCode] = useState('')
   const [importReturn, setImportReturn] = useState<DialogName>('saves')
   const [currentSaveId, setCurrentSaveId] = useState<string | null>(null)
-  const [returnPulse, setReturnPulse] = useState<MainPopoverName | null>(null)
-  const dialogRef = useRef<DialogName>(dialog)
-  dialogRef.current = dialog
   const bootImportHandled = useRef(false)
   const popoverClass = 'game-pop-panel !flex !flex-col dark:text-white'
   const popoverWidthClass = '!w-[min(68.25vw,calc(100vw-1rem))]'
@@ -96,22 +93,6 @@ export default function App() {
       stopSettle()
     }
   }, [dialog])
-
-  // Opening uses the official GlassPopover press-and-morph motion only. Once the official
-  // close animation has completely finished, the returning trigger gets one clean bounce.
-  useEffect(() => {
-    if (!dialog) return
-    setReturnPulse((current) => (current === null ? current : null))
-  }, [dialog])
-
-  const handlePopoverCloseComplete = (name: MainPopoverName) => (open: boolean) => {
-    if (open) return
-    if (dialogRef.current !== null) return
-    setReturnPulse(name)
-  }
-
-  const triggerWrapClass = (name: MainPopoverName) =>
-    returnPulse === name ? 'game-menu-q game-menu-q--return' : 'game-menu-q'
 
   const popoverPanelClass = (extra = '') =>
     `${popoverClass} ${extra} ${popoverWidthClass} !p-0 !rounded-[30px] !text-left`
@@ -222,11 +203,10 @@ export default function App() {
 
   const menuActions = (
     <>
-      <div className={triggerWrapClass('saves')} data-popover="saves">
+      <div className="game-menu-q" data-popover="saves">
         <GlassPopover
           open={dialog === 'saves'}
           onOpenChange={(next) => setPopoverOpen('saves', next)}
-          onOpenChangeComplete={handlePopoverCloseComplete('saves')}
           from="bottom"
         >
           <GlassPopoverTrigger className="game-menu-pop-trigger game-menu-pop-trigger--primary">
@@ -250,11 +230,10 @@ export default function App() {
         </GlassPopover>
       </div>
 
-      <div className={triggerWrapClass('help')} data-popover="help">
+      <div className="game-menu-q" data-popover="help">
         <GlassPopover
           open={dialog === 'help'}
           onOpenChange={(next) => setPopoverOpen('help', next)}
-          onOpenChangeComplete={handlePopoverCloseComplete('help')}
           from="bottom"
         >
           <GlassPopoverTrigger className="game-menu-pop-trigger">
@@ -270,11 +249,10 @@ export default function App() {
         </GlassPopover>
       </div>
 
-      <div className={triggerWrapClass('settings')} data-popover="settings">
+      <div className="game-menu-q" data-popover="settings">
         <GlassPopover
           open={dialog === 'settings'}
           onOpenChange={(next) => setPopoverOpen('settings', next)}
-          onOpenChangeComplete={handlePopoverCloseComplete('settings')}
           from="bottom"
         >
           <GlassPopoverTrigger className="game-menu-pop-trigger">

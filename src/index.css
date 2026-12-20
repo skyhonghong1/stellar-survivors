@@ -265,8 +265,8 @@ body {
   gap: clamp(8px, 1.5vh, 12px);
 }
 
-/* Trigger capsule wrapper. Opening is left entirely to the official GlassPopover press/morph;
-   once the official close completes, the returned button plays one clean gel bounce. */
+/* Layout wrapper for each main trigger. All press, morph and return motion belongs to the
+   official GlassPopover / GlassPopup components; this wrapper only sets the column width. */
 .game-menu-q {
   width: 100%;
 }
@@ -275,33 +275,12 @@ body {
   width: 100%;
 }
 
-.game-menu-q--return {
-  transform-origin: 50% 50%;
-  animation: game-q-return 400ms cubic-bezier(0.25, 0.8, 0.3, 1) 1;
-}
-
-/* Global gel bounce for every clickable control outside the main popover triggers.
-   The motion itself is driven per-frame in bounce.ts. */
-.game-bounce {
-  transform-origin: 50% 52%;
-  will-change: transform;
-}
-
 button,
 [role="button"],
 [role="switch"],
 a[href] {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* One squash → one soft overshoot → rest. No second undershoot, so the button bounces once
-   instead of buzzing at the end. */
-@keyframes game-q-return {
-  0% { transform: scale(1, 1); animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
-  32% { transform: scale(0.945, 0.91); animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1); }
-  68% { transform: scale(1.028, 1.032); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
-  100% { transform: scale(1, 1); }
 }
 
 .game-menu-pop-trigger {
@@ -678,7 +657,6 @@ html.dark .game-dialog-panel {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .game-menu-q--return,
   .game-rotate-lock svg {
     animation: none;
   }
