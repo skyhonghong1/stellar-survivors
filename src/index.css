@@ -265,40 +265,19 @@ body {
   gap: clamp(8px, 1.5vh, 12px);
 }
 
-/* Trigger capsule wrapper: plays the gel bounce on open and when a popover folds back. */
+/* Trigger capsule wrapper. Opening is left entirely to the official GlassPopover press/morph;
+   once the official close completes, the returned button plays one clean gel bounce. */
 .game-menu-q {
   width: 100%;
 }
 
-/*
- * The trigger capsule bounces visually, never by changing the trigger's layout box:
- * the popup engine measures that box every frame to place the liquid surface. With the
- * glass renderer active, only the trigger canvas and label scale (the host box stays
- * fixed); the CSS fallback scales the plain button itself.
- */
 .game-menu-q > button {
   width: 100%;
-  transform-origin: 50% 52%;
 }
 
-.game-menu-q--open > button:not([data-glass-ready]) {
-  animation: game-q-open 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.game-menu-q--close > button:not([data-glass-ready]) {
-  animation: game-q-close 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.game-menu-q--open > button[data-glass-ready] > canvas,
-.game-menu-q--open > button[data-glass-ready] > span {
-  transform-origin: 50% 52%;
-  animation: game-q-open 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.game-menu-q--close > button[data-glass-ready] > canvas,
-.game-menu-q--close > button[data-glass-ready] > span {
-  transform-origin: 50% 52%;
-  animation: game-q-close 480ms cubic-bezier(0.2, 0.8, 0.2, 1);
+.game-menu-q--return {
+  transform-origin: 50% 50%;
+  animation: game-q-return 400ms cubic-bezier(0.25, 0.8, 0.3, 1) 1;
 }
 
 /* Global gel bounce for every clickable control outside the main popover triggers.
@@ -316,19 +295,12 @@ a[href] {
   -webkit-tap-highlight-color: transparent;
 }
 
-@keyframes game-q-open {
-  0% { transform: scale(1, 1); }
-  22% { transform: scale(0.935, 0.895); }
-  52% { transform: scale(1.06, 1.07); }
-  78% { transform: scale(0.992, 0.989); }
-  100% { transform: scale(1, 1); }
-}
-
-@keyframes game-q-close {
-  0% { transform: scale(1, 1); }
-  22% { transform: scale(1.05, 1.06); }
-  52% { transform: scale(0.94, 0.905); }
-  78% { transform: scale(1.018, 1.016); }
+/* One squash → one soft overshoot → rest. No second undershoot, so the button bounces once
+   instead of buzzing at the end. */
+@keyframes game-q-return {
+  0% { transform: scale(1, 1); animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
+  32% { transform: scale(0.945, 0.91); animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1); }
+  68% { transform: scale(1.028, 1.032); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
   100% { transform: scale(1, 1); }
 }
 
@@ -706,12 +678,7 @@ html.dark .game-dialog-panel {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .game-menu-q--open > button,
-  .game-menu-q--close > button,
-  .game-menu-q--open > button > canvas,
-  .game-menu-q--close > button > canvas,
-  .game-menu-q--open > button > span,
-  .game-menu-q--close > button > span,
+  .game-menu-q--return,
   .game-rotate-lock svg {
     animation: none;
   }

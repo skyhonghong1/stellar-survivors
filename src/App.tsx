@@ -56,8 +56,7 @@ export default function App() {
   const [importCode, setImportCode] = useState('')
   const [importReturn, setImportReturn] = useState<DialogName>('saves')
   const [currentSaveId, setCurrentSaveId] = useState<string | null>(null)
-  const [triggerPulse, setTriggerPulse] = useState<{ name: MainPopoverName; kind: 'open' | 'close' } | null>(null)
-  const previousDialog = useRef<DialogName>(null)
+  const [returnPulse, setReturnPulse] = useState<MainPopoverName | null>(null)
   const dialogRef = useRef<DialogName>(dialog)
   dialogRef.current = dialog
   const bootImportHandled = useRef(false)
@@ -98,23 +97,21 @@ export default function App() {
     }
   }, [dialog])
 
-  // The trigger capsule plays its press bounce when a popover opens. Its closing bounce
-  // waits for the official close animation to finish, so it lands on the returning button.
+  // Opening uses the official GlassPopover press-and-morph motion only. Once the official
+  // close animation has completely finished, the returning trigger gets one clean bounce.
   useEffect(() => {
-    const previous = previousDialog.current
-    previousDialog.current = dialog
-    if (previous === dialog) return
-    if (isMainPopover(dialog)) setTriggerPulse({ name: dialog, kind: 'open' })
+    if (!dialog) return
+    setReturnPulse((current) => (current === null ? current : null))
   }, [dialog])
 
   const handlePopoverCloseComplete = (name: MainPopoverName) => (open: boolean) => {
     if (open) return
-    if (isMainPopover(dialogRef.current)) return
-    setTriggerPulse({ name, kind: 'close' })
+    if (dialogRef.current !== null) return
+    setReturnPulse(name)
   }
 
   const triggerWrapClass = (name: MainPopoverName) =>
-    triggerPulse?.name === name ? `game-menu-q game-menu-q--${triggerPulse.kind}` : 'game-menu-q'
+    returnPulse === name ? 'game-menu-q game-menu-q--return' : 'game-menu-q'
 
   const popoverPanelClass = (extra = '') =>
     `${popoverClass} ${extra} ${popoverWidthClass} !p-0 !rounded-[30px] !text-left`

@@ -1,11 +1,11 @@
 const BOUNCE_CLASS = 'game-bounce'
-const BOUNCE_MS = 440
+const BOUNCE_MS = 400
 const CLICKABLE = 'button, [role="button"], [role="switch"], a[href]'
 
-// One gel squash, one overshoot, one tiny settle — same curve family as game-q-open.
-const T = [0, 0.22, 0.55, 0.82, 1]
-const SX = [1, 0.94, 1.055, 0.995, 1]
-const SY = [1, 0.9, 1.065, 0.99, 1]
+// One gel squash, one overshoot, then straight to rest: no second undershoot to buzz at the end.
+const T = [0, 0.24, 0.6, 1]
+const SX = [1, 0.945, 1.04, 1]
+const SY = [1, 0.905, 1.048, 1]
 
 type ActiveBounce = {
   el: HTMLElement
@@ -45,7 +45,7 @@ function stopActive() {
 function replayBounce(el: HTMLElement) {
   if (!(el instanceof HTMLElement)) return
   if (el.getAttribute('data-bounce') === 'off') return
-  // The three main triggers already bounce through their wrapper on open/close.
+  // The three main triggers use the official popup motion plus their single return bounce.
   if (el.closest('.game-menu-pop-trigger')) return
   if (el.matches(':disabled, [aria-disabled="true"]')) return
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
