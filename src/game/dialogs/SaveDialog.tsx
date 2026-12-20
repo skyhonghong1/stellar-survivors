@@ -52,7 +52,7 @@ export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, 
   onReorderRef.current = onReorder
   // Vertical scrolling now belongs to the popover's own list container.
   const getScroller = () =>
-    (scrollerRef.current?.closest('[data-glass-list]') as HTMLDivElement | null) ?? scrollerRef.current
+    (scrollerRef.current?.closest('.menu-popover-scroll') as HTMLDivElement | null) ?? scrollerRef.current
 
   useEffect(
     () => () => {
@@ -186,7 +186,7 @@ export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, 
   })
 
   return (
-    <>
+    <div className="menu-popover-scroll">
       <GlassPopoverTitle className="game-fs-dialog-title !px-0">选择存档</GlassPopoverTitle>
       <GlassPopoverDescription className="game-fs-dialog-desc !px-0">
         点击存档继续游戏。只有长按存档行最右侧的手柄，才能拖动排序。
@@ -267,6 +267,6 @@ export function SavePanel({ entries, onStartNew, onContinue, onRename, onShare, 
           开始新的游戏
         </GlassPopoverAction>
       </div>
-    </>
+    </div>
   )
 }

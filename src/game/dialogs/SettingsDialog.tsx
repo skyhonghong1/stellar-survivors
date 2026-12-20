@@ -13,7 +13,7 @@ type SettingsPanelProps = {
 
 export function SettingsPanel({ theme, fontSize, onChangeTheme, onChangeFontSize }: SettingsPanelProps) {
   return (
-    <>
+    <div className="menu-popover-scroll menu-popover-scroll--settings">
       <GlassPopoverTitle className="game-fs-dialog-title !px-0">设置</GlassPopoverTitle>
 
       <div className="flex min-h-0 w-full flex-col gap-3">
@@ -63,6 +63,6 @@ export function SettingsPanel({ theme, fontSize, onChangeTheme, onChangeFontSize
       <div className="flex justify-center gap-3 pt-1">
         <GlassPopoverAction variant="primary">完成</GlassPopoverAction>
       </div>
-    </>
+    </div>
   )
 }

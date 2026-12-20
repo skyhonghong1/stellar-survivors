@@ -10,6 +10,7 @@ import { ImportDialog } from './game/dialogs/ImportDialog'
 import { RenameDialog } from './game/dialogs/RenameDialog'
 import { SavePanel } from './game/dialogs/SaveDialog'
 import { SettingsPanel } from './game/dialogs/SettingsDialog'
+import { attachWindowScroll } from './game/windowScroll'
 import { ShareDialog } from './game/dialogs/ShareDialog'
 import { BattlePlaceholder } from './game/pages/BattlePlaceholder'
 import { MainMenu } from './game/pages/MainMenu'
@@ -29,14 +30,10 @@ import {
   type SharedSave,
 } from './game/storage'
 import { applyFontSize, getTheme, loadFontSize, setTheme, subscribe, type Theme } from './game/theme'
-import { attachWindowScroll } from './game/windowScroll'
 
 type DialogName = 'saves' | 'rename' | 'share' | 'import' | 'settings' | 'help' | null
 type MainPopoverName = 'saves' | 'settings' | 'help'
 type Screen = 'menu' | 'battle'
-
-const isMainPopover = (value: DialogName): value is MainPopoverName =>
-  value === 'saves' || value === 'settings' || value === 'help'
 
 function makeShareLink(saveId: string, entries: SaveEntry[]) {
   const slot = entries.find((entry) => entry.save?.id === saveId)?.save
@@ -57,7 +54,7 @@ export default function App() {
   const [importReturn, setImportReturn] = useState<DialogName>('saves')
   const [currentSaveId, setCurrentSaveId] = useState<string | null>(null)
   const bootImportHandled = useRef(false)
-  const popoverClass = 'menu-popover-surface !flex !flex-col dark:text-white'
+  const popoverClass = 'menu-popover-surface dark:text-white'
   const popoverWidthClass = '!w-[min(68.25vw,calc(100vw-1rem))]'
 
   // A shared link opens the import form directly, with the code already filled in.
@@ -74,18 +71,19 @@ export default function App() {
     } catch {}
   }, [])
 
-  // The main popovers use the official GlassPopover surface directly. Only the
-  // vertical scroll controller is attached for taller content (save list / help / settings).
-  useLayoutEffect(() => {
-    if (!isMainPopover(dialog)) return
-    const panel = document.querySelector<HTMLElement>(`.game-menu-q[data-popover="${dialog}"] .menu-popover-surface`)
-    const list = panel?.querySelector<HTMLElement>('[data-glass-list]')
-    if (!panel || !list) return
-    return attachWindowScroll(list)
-  }, [dialog])
-
   const popoverPanelClass = (extra = '') =>
-    `${popoverClass} ${extra} ${popoverWidthClass} !p-0 !text-left`
+    `${popoverClass} ${extra} ${popoverWidthClass} !text-left`
+
+  // Only toggle the inner scroller's fit state before first paint; the official
+  // GlassPopover content and its [data-glass-list] remain completely untouched.
+  useLayoutEffect(() => {
+    if (dialog !== 'saves' && dialog !== 'settings' && dialog !== 'help') return
+    const scroller = document.querySelector<HTMLElement>(
+      `.game-menu-q[data-popover="${dialog}"] .menu-popover-scroll`,
+    )
+    if (!scroller) return
+    return attachWindowScroll(scroller)
+  }, [dialog])
 
   // Let child glass buttons sample this window's frosted surface instead of skipping it.
   const popoverSurfaceProps = { 'data-glass-skip': undefined } as Record<string, unknown>
@@ -251,7 +249,7 @@ export default function App() {
           </GlassPopoverTrigger>
           <GlassPopoverContent
             {...popoverSurfaceProps}
-            className={popoverPanelClass('menu-popover-surface--settings')}
+            className={popoverPanelClass()}
           >
             <SettingsPanel
               theme={theme}

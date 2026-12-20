@@ -401,17 +401,66 @@ a[href] {
 /* Popover surfaces: official liquid-glass GlassPopover, centered      */
 /* ------------------------------------------------------------------ */
 
-/* All four main-menu popovers share the exact same official GlassPopover surface
-   and viewport-centred placement. The surface stays liquid glass throughout. */
+/* Viewport-centred geometry only. The content's padding, radius and the inner
+   [data-glass-list] stay exactly as the official component defines them, so its
+   unfold/fold morph is untouched. */
+.note-popover-surface,
 .menu-popover-surface {
   inset: 0 !important;
   margin: auto !important;
   height: fit-content !important;
   max-height: calc(100dvh - 2rem) !important;
-  padding: 0 !important;
   transform: none !important;
   --tw-translate-x: 0px !important;
   --tw-translate-y: 0px !important;
+}
+
+/* Internal vertical scroller for the three content-rich popovers. It lives inside
+   the official list, never on [data-glass-list] itself, so morph transforms stay intact. */
+.menu-popover-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  width: calc(100% + 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: -1rem;
+  padding: 1rem 1rem 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(128 128 128 / 0.4) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Only fit-height popovers keep the normal bottom inset; a scrolling popover lets
+   its last item reach the window's bottom edge (and content scrolls under the top edge). */
+.menu-popover-scroll[data-scrollable="false"] {
+  padding-bottom: 1rem;
+}
+
+.menu-popover-scroll--settings {
+  gap: 0.65rem;
+}
+
+.menu-popover-scroll > * {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.menu-popover-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.menu-popover-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(128 128 128 / 0.38);
+}
+
+.menu-popover-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* Secondary dialogs use the same default frosted-window rule with an internal scroller. */
@@ -432,7 +481,6 @@ html.dark .game-dialog-panel {
   visibility: hidden;
 }
 
-.menu-popover-surface [data-glass-list],
 .game-dialog-scroll {
   min-height: 0;
   min-width: 0;
@@ -446,44 +494,25 @@ html.dark .game-dialog-panel {
   scrollbar-width: thin;
   scrollbar-color: rgb(128 128 128 / 0.4) transparent;
   -webkit-overflow-scrolling: touch;
-}
-
-/* Bottom inset exists only when everything fits without scrolling. A scrollable
-   window has no bottom inset, so its last item can touch the rounded window edge.
-   Default is 0 (no flash); layout effect marks `false` before first paint when it fits. */
-.menu-popover-surface [data-glass-list][data-scrollable="false"],
-.game-dialog-scroll[data-scrollable="false"] {
-  padding-bottom: 1.25rem;
-}
-
-.game-dialog-scroll {
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
   gap: 1rem;
 }
 
-.menu-popover-surface--settings [data-glass-list] {
-  gap: 0.65rem;
+.game-dialog-scroll[data-scrollable="false"] {
+  padding-bottom: 1.25rem;
 }
 
-.menu-popover-surface [data-glass-list] > * {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
-.menu-popover-surface [data-glass-list]::-webkit-scrollbar,
 .game-dialog-scroll::-webkit-scrollbar {
   width: 6px;
 }
 
-.menu-popover-surface [data-glass-list]::-webkit-scrollbar-thumb,
 .game-dialog-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: rgb(128 128 128 / 0.38);
 }
 
-.menu-popover-surface [data-glass-list]::-webkit-scrollbar-track,
 .game-dialog-scroll::-webkit-scrollbar-track {
   background: transparent;
 }

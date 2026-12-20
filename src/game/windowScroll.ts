@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 
 const PANEL_SELECTOR = '.menu-popover-surface, .game-dialog-panel'
 const BOTTOM_INSET = 20
+const POPOVER_BOTTOM_INSET = 16
 
 function maxWindowHeight(panel: HTMLElement) {
   const maxHeight = parseFloat(getComputedStyle(panel).maxHeight)
@@ -25,11 +26,22 @@ export function attachWindowScroll(scroller: HTMLElement) {
     if (disposed) return
     if (scroller.scrollLeft !== 0) scroller.scrollLeft = 0
 
-    const paddingBottom = parseFloat(getComputedStyle(scroller).paddingBottom) || 0
-    const panel = scroller.closest<HTMLElement>(PANEL_SELECTOR) ?? scroller.parentElement
-    const limit = panel ? maxWindowHeight(panel) : window.innerHeight - 32
-    const contentHeight = scroller.scrollHeight - paddingBottom
-    const scrollable = contentHeight + BOTTOM_INSET > limit + 0.5
+    const styles = getComputedStyle(scroller)
+    const paddingTop = parseFloat(styles.paddingTop) || 0
+    const paddingBottom = parseFloat(styles.paddingBottom) || 0
+    let scrollable: boolean
+    if (scroller.classList.contains('menu-popover-scroll')) {
+      // Intrinsic height excludes both paddings, then assumes the fit-state bottom inset,
+      // so toggling padding-bottom can never flip the decision back and forth.
+      const limit = maxWindowHeight(scroller)
+      const contentHeight = scroller.scrollHeight - paddingTop - paddingBottom
+      scrollable = contentHeight + paddingTop + POPOVER_BOTTOM_INSET > limit + 0.5
+    } else {
+      const panel = scroller.closest<HTMLElement>(PANEL_SELECTOR) ?? scroller.parentElement
+      const limit = panel ? maxWindowHeight(panel) : window.innerHeight - 32
+      const contentHeight = scroller.scrollHeight - paddingBottom
+      scrollable = contentHeight + BOTTOM_INSET > limit + 0.5
+    }
     const next = scrollable ? 'true' : 'false'
     if (scroller.dataset.scrollable !== next) scroller.dataset.scrollable = next
   }

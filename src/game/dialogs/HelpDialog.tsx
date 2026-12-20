@@ -10,7 +10,7 @@ const POINTS = [
 
 export function HelpPanel() {
   return (
-    <>
+    <div className="menu-popover-scroll">
       <GlassPopoverTitle className="game-fs-dialog-title !px-0">操作说明</GlassPopoverTitle>
       <GlassPopoverDescription className="game-fs-dialog-desc !px-0">
         当前版本已开放主菜单、存档管理与设置，战斗和商店界面将在后续分批加入。
@@ -30,6 +30,6 @@ export function HelpPanel() {
       <div className="flex justify-center gap-3 pt-1">
         <GlassPopoverAction variant="primary">知道了</GlassPopoverAction>
       </div>
-    </>
+    </div>
   )
 }
