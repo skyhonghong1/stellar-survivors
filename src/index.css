@@ -300,6 +300,18 @@ a[href] {
   font-weight: 700;
 }
 
+/* Fresh standalone GlassPopover for the new “说明” button: keep the official morph
+   motion and center the unfolded surface in the viewport. */
+.note-popover-surface {
+  inset: 0 !important;
+  margin: auto !important;
+  height: fit-content !important;
+  max-height: calc(100dvh - 2rem) !important;
+  transform: none !important;
+  --tw-translate-x: 0px !important;
+  --tw-translate-y: 0px !important;
+}
+
 /* ------------------------------------------------------------------ */
 /* Font-size system (driven by the liquid-glass slider in Settings)     */
 /* ------------------------------------------------------------------ */

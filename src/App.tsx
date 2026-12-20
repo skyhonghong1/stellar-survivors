@@ -5,6 +5,7 @@ import { GlassToaster, toast } from '@/components/liquid-glass/glass-toast'
 import { Backdrop } from './game/Backdrop'
 import { copyText } from './game/clipboard'
 import { HelpPanel } from './game/dialogs/HelpDialog'
+import { NoteDialog } from './game/NoteDialog'
 import { ImportDialog } from './game/dialogs/ImportDialog'
 import { RenameDialog } from './game/dialogs/RenameDialog'
 import { SavePanel } from './game/dialogs/SaveDialog'
@@ -272,6 +273,8 @@ export default function App() {
           </GlassPopoverContent>
         </GlassPopover>
       </div>
+
+      <NoteDialog />
     </>
   )
 
