@@ -29,7 +29,6 @@ import {
   type SharedSave,
 } from './game/storage'
 import { applyFontSize, getTheme, loadFontSize, setTheme, subscribe, type Theme } from './game/theme'
-import { clearPopoverSurface, settlePopoverSurface } from './game/popoverSurface'
 import { attachWindowScroll } from './game/windowScroll'
 
 type DialogName = 'saves' | 'rename' | 'share' | 'import' | 'settings' | 'help' | null
@@ -58,7 +57,7 @@ export default function App() {
   const [importReturn, setImportReturn] = useState<DialogName>('saves')
   const [currentSaveId, setCurrentSaveId] = useState<string | null>(null)
   const bootImportHandled = useRef(false)
-  const popoverClass = 'game-pop-panel !flex !flex-col dark:text-white'
+  const popoverClass = 'menu-popover-surface !flex !flex-col dark:text-white'
   const popoverWidthClass = '!w-[min(68.25vw,calc(100vw-1rem))]'
 
   // A shared link opens the import form directly, with the code already filled in.
@@ -75,28 +74,18 @@ export default function App() {
     } catch {}
   }, [])
 
-  // Every popover shares the same vertical-only scroll controller and surface controller.
-  // Both attach in a layout effect, before the first paint of the opened window.
+  // The main popovers use the official GlassPopover surface directly. Only the
+  // vertical scroll controller is attached for taller content (save list / help / settings).
   useLayoutEffect(() => {
-    document.querySelectorAll<HTMLElement>('.game-pop-panel--settled').forEach((panel) => {
-      if (panel.closest(`[data-popover="${dialog}"]`)) return
-      clearPopoverSurface(panel)
-    })
-
     if (!isMainPopover(dialog)) return
-    const panel = document.querySelector<HTMLElement>(`.game-menu-q[data-popover="${dialog}"] .game-pop-panel`)
+    const panel = document.querySelector<HTMLElement>(`.game-menu-q[data-popover="${dialog}"] .menu-popover-surface`)
     const list = panel?.querySelector<HTMLElement>('[data-glass-list]')
     if (!panel || !list) return
-    const stopScroll = attachWindowScroll(list)
-    const stopSettle = settlePopoverSurface(panel, list)
-    return () => {
-      stopScroll()
-      stopSettle()
-    }
+    return attachWindowScroll(list)
   }, [dialog])
 
   const popoverPanelClass = (extra = '') =>
-    `${popoverClass} ${extra} ${popoverWidthClass} !p-0 !rounded-[30px] !text-left`
+    `${popoverClass} ${extra} ${popoverWidthClass} !p-0 !text-left`
 
   // Let child glass buttons sample this window's frosted surface instead of skipping it.
   const popoverSurfaceProps = { 'data-glass-skip': undefined } as Record<string, unknown>
@@ -262,7 +251,7 @@ export default function App() {
           </GlassPopoverTrigger>
           <GlassPopoverContent
             {...popoverSurfaceProps}
-            className={popoverPanelClass('game-pop-panel--settings')}
+            className={popoverPanelClass('menu-popover-surface--settings')}
           >
             <SettingsPanel
               theme={theme}

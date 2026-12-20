@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 
-const PANEL_SELECTOR = '.game-pop-panel, .game-dialog-panel'
+const PANEL_SELECTOR = '.menu-popover-surface, .game-dialog-panel'
 const BOTTOM_INSET = 20
 
 function maxWindowHeight(panel: HTMLElement) {

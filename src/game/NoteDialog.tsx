@@ -14,7 +14,7 @@ export function NoteDialog() {
         <Info />
         说明
       </GlassPopoverTrigger>
-      <GlassPopoverContent className="note-popover-surface text-left">
+      <GlassPopoverContent className="menu-popover-surface text-left">
         <GlassPopoverTitle>说明</GlassPopoverTitle>
         <GlassPopoverDescription>
           这里放一点简单的说明文字。点击窗口外的任意区域，玻璃就会折回「说明」按钮。

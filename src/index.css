@@ -300,18 +300,6 @@ a[href] {
   font-weight: 700;
 }
 
-/* Fresh standalone GlassPopover for the new “说明” button: keep the official morph
-   motion and center the unfolded surface in the viewport. */
-.note-popover-surface {
-  inset: 0 !important;
-  margin: auto !important;
-  height: fit-content !important;
-  max-height: calc(100dvh - 2rem) !important;
-  transform: none !important;
-  --tw-translate-x: 0px !important;
-  --tw-translate-y: 0px !important;
-}
-
 /* ------------------------------------------------------------------ */
 /* Font-size system (driven by the liquid-glass slider in Settings)     */
 /* ------------------------------------------------------------------ */
@@ -410,10 +398,12 @@ a[href] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Scroll windows: centred, vertical scrolling only, frosted by default   */
+/* Popover surfaces: official liquid-glass GlassPopover, centered      */
 /* ------------------------------------------------------------------ */
 
-.game-pop-panel {
+/* All four main-menu popovers share the exact same official GlassPopover surface
+   and viewport-centred placement. The surface stays liquid glass throughout. */
+.menu-popover-surface {
   inset: 0 !important;
   margin: auto !important;
   height: fit-content !important;
@@ -422,63 +412,6 @@ a[href] {
   transform: none !important;
   --tw-translate-x: 0px !important;
   --tw-translate-y: 0px !important;
-  background-color: transparent;
-}
-
-.game-pop-panel > canvas {
-  transition: opacity 180ms ease, visibility 0s linear 0s;
-}
-
-/*
- * While the official spring timeline unfolds, the liquid canvas is fully visible.
- * settlePopoverSurface() adds this class exactly when the official morph has settled
- * (not on a timer): the frosted host is already in place underneath and the finished
- * canvas simply fades away over it, so there is no material snap or layout pop.
- * Child buttons skip the canvas and sample this frosted host after settling.
- */
-.game-pop-panel {
-  --window-frost-bg: rgb(248 248 252 / 0.84);
-  --window-frost-ring: rgb(0 0 0 / 0.07);
-}
-
-html.dark .game-pop-panel {
-  --window-frost-bg: rgb(22 22 28 / 0.82);
-  --window-frost-ring: rgb(255 255 255 / 0.18);
-}
-
-.game-pop-panel--settled {
-  background-color: var(--window-frost-bg) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(1.6) !important;
-  backdrop-filter: blur(26px) saturate(1.6) !important;
-  box-shadow: inset 0 0 0 1px var(--window-frost-ring) !important;
-}
-
-/* Closing: the same frosted host fades out while the liquid canvas fades back in,
-   so both directions are a crossfade with no material snap. */
-.game-pop-panel--leaving {
-  background-color: var(--window-frost-bg);
-  -webkit-backdrop-filter: blur(26px) saturate(1.6);
-  backdrop-filter: blur(26px) saturate(1.6);
-  box-shadow: inset 0 0 0 1px var(--window-frost-ring);
-  animation: game-frost-out 180ms ease forwards;
-}
-
-@keyframes game-frost-out {
-  from {
-    background-color: var(--window-frost-bg);
-    box-shadow: inset 0 0 0 1px var(--window-frost-ring);
-  }
-  to {
-    background-color: transparent;
-    box-shadow: inset 0 0 0 1px transparent;
-  }
-}
-
-.game-pop-panel--settled > canvas {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 180ms ease, visibility 0s linear 180ms;
 }
 
 /* Secondary dialogs use the same default frosted-window rule with an internal scroller. */
@@ -499,7 +432,7 @@ html.dark .game-dialog-panel {
   visibility: hidden;
 }
 
-.game-pop-panel [data-glass-list],
+.menu-popover-surface [data-glass-list],
 .game-dialog-scroll {
   min-height: 0;
   min-width: 0;
@@ -518,7 +451,7 @@ html.dark .game-dialog-panel {
 /* Bottom inset exists only when everything fits without scrolling. A scrollable
    window has no bottom inset, so its last item can touch the rounded window edge.
    Default is 0 (no flash); layout effect marks `false` before first paint when it fits. */
-.game-pop-panel [data-glass-list][data-scrollable="false"],
+.menu-popover-surface [data-glass-list][data-scrollable="false"],
 .game-dialog-scroll[data-scrollable="false"] {
   padding-bottom: 1.25rem;
 }
@@ -530,27 +463,27 @@ html.dark .game-dialog-panel {
   gap: 1rem;
 }
 
-.game-pop-panel--settings [data-glass-list] {
+.menu-popover-surface--settings [data-glass-list] {
   gap: 0.65rem;
 }
 
-.game-pop-panel [data-glass-list] > * {
+.menu-popover-surface [data-glass-list] > * {
   flex: 0 0 auto;
   min-width: 0;
 }
 
-.game-pop-panel [data-glass-list]::-webkit-scrollbar,
+.menu-popover-surface [data-glass-list]::-webkit-scrollbar,
 .game-dialog-scroll::-webkit-scrollbar {
   width: 6px;
 }
 
-.game-pop-panel [data-glass-list]::-webkit-scrollbar-thumb,
+.menu-popover-surface [data-glass-list]::-webkit-scrollbar-thumb,
 .game-dialog-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: rgb(128 128 128 / 0.38);
 }
 
-.game-pop-panel [data-glass-list]::-webkit-scrollbar-track,
+.menu-popover-surface [data-glass-list]::-webkit-scrollbar-track,
 .game-dialog-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
@@ -670,18 +603,6 @@ html.dark .game-dialog-panel {
 
 @media (prefers-reduced-motion: reduce) {
   .game-rotate-lock svg {
-    animation: none;
-  }
-
-  .game-pop-panel > canvas {
-    transition: none;
-  }
-
-  .game-pop-panel--leaving {
-    background-color: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
     animation: none;
   }
 
